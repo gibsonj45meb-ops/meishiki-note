@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="四柱推命・算命学・九星気学・西洋占星術・奇門遁甲の5つを生年月日から計算して重ね合わせる鑑定レポート。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5占術 鑑定レポート｜命式ノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 静かで正確な鑑定書。断定より根拠。
+   IDEA: 和綴じの暦本と、朱の落款が押された命式表。
+   PICTURE: 四本の柱が立つ命式盤そのもの。五行の色で干支を刷る。
+   COLOUR and TYPE: 白い紙・墨・朱。五行は木緑/火朱/土黄土/金鈍銀/水藍。見出しは明朝、本文はゴシック。
+   LAYOUT: 入力→命式盤→表→鑑定文。一列で読み下ろし、PDFもこの順で刷る。 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131315);--paper:light-dark(#f6f5f1,#1c1c1f);--ink:light-dark(#1b1b1f,#ecebe6);--sub:light-dark(#5d5d66,#a7a6a0);--line:light-dark(#dcdad3,#34343a);--shu:light-dark(#c8341a,#ff6a4d);
+--wood:light-dark(#2f7d4f,#6fcf97);--fire:light-dark(#c8341a,#ff7a5c);--earth:light-dark(#9a6a12,#e0b25a);--metal:light-dark(#6b7684,#c4ccd6);--water:light-dark(#234a8c,#82a8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{text-spacing-trim:space-all}
+td.kd{white-space:nowrap}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Shippori Mincho B1",serif;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,6vw,46px);font-weight:800}
+h2{font-size:28px;font-weight:800;margin:0 0 14px;display:flex;gap:12px;align-items:baseline}
+h2 .no{color:var(--shu);font-size:22px}
+h3{font-size:19px;margin:18px 0 6px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:980px;margin:0 auto}
+header.band{background:var(--paper);border-bottom:1px solid var(--line)}
+header p{color:var(--sub);margin:8px 0 0;max-width:62ch}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px 18px;margin-top:22px}
+label,.lab{display:block;font-size:14px;color:var(--sub);font-weight:500}
+.inline{font-weight:400}
+input,select{display:block;width:100%;margin-top:4px;font:16px "Noto Sans JP",sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.inline{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--ink)}
+.inline input{width:auto;min-height:0;margin:0}
+.seg{display:flex;gap:6px;margin-top:4px}.seg label{flex:1;margin:0}
+.seg input{position:absolute;opacity:0;width:1px}
+.seg span{display:block;text-align:center;padding:10px;min-height:44px;border:1px solid var(--line);border-radius:6px;color:var(--ink);font-size:16px}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid var(--shu)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+button{font:500 16px "Noto Sans JP",sans-serif;min-height:44px;padding:10px 18px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.danger{border-color:var(--shu);color:var(--shu)}
+button.danger.arm{background:var(--shu);color:#fff}
+#regen.arm{background:var(--shu);color:#fff;border-color:var(--shu)}
+button.main{background:var(--shu);border-color:var(--shu);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.note{font-size:13px;color:var(--sub);margin:6px 0 0}
+.status{font-size:14px;color:var(--sub)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--ink);background:var(--paper);position:relative}
+.col{border-inline-start:1px solid var(--line);text-align:center;padding:12px 4px 14px}
+.col:first-child{border:0}
+.col .k{font-size:14px;color:var(--sub)}
+.col .g{font-size:13px;margin-top:6px;min-height:1.4em}
+.col .ch{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(40px,10vw,76px);line-height:1.1}
+.col .el{font-size:12px;color:var(--sub)}
+.col.day{background:light-dark(#fff,#232327)}
+.col.day .k{color:var(--shu);font-weight:700}
+.col.none .ch{color:var(--line)}
+.seal{position:absolute;right:-10px;top:-14px;width:52px;height:52px;border:3px solid var(--shu);color:var(--shu);border-radius:6px;transform:rotate(8deg);font:800 15px/1.05 "Shippori Mincho B1",serif;display:grid;place-items:center;text-align:center;background:var(--bg)}
+.wood{color:var(--wood)}.fire{color:var(--fire)}.earth{color:var(--earth)}.metal{color:var(--metal)}.water{color:var(--water)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:start;vertical-align:top}
+th{font-weight:500;color:var(--sub);font-size:13px}
+td.num,th.num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.now td{background:light-dark(#fdf0ec,#2b1c18)}
+.meter{display:grid;grid-template-columns:3em minmax(0,1fr) 4.5em;gap:10px;align-items:center;margin:6px 0}
+.meter .t{height:14px;background:var(--paper);border-radius:3px;overflow:hidden}
+.meter .t i{display:block;height:100%}
+.meter b{font-family:"Shippori Mincho B1",serif;font-size:20px}
+.cover{border:2px solid var(--ink);padding:clamp(20px,4vw,36px);position:relative;background:var(--paper)}
+.cover .ttl{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(30px,6vw,44px);line-height:1.15;margin:0}
+.cover .nm{font-family:"Shippori Mincho B1",serif;font-size:clamp(22px,4.5vw,30px);margin:10px 0 14px}
+.cover .nm:empty{display:none}
+.cover dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;margin:0;font-size:14px}
+.cover dt{color:var(--sub)}.cover dd{margin:0}
+.cover .seal{top:18px;bottom:auto;right:18px}
+.empty{color:var(--sub);padding:24px 0}
+.wide{grid-column:1/-1}
+textarea{display:block;width:100%;margin-top:4px;font:16px/1.6 "Noto Sans JP",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus-visible{outline:3px solid var(--shu);outline-offset:2px}
+.cover h3{margin-top:22px}
+.sum{border-inline-start:3px solid var(--shu);padding:2px 0 2px 14px;margin:6px 0 4px}
+.sum p{margin:4px 0;font-family:"Shippori Mincho B1",serif;font-size:18px;line-height:1.6}
+ol.toc{list-style:none;padding:0;margin:4px 0 18px;max-width:560px}
+ol.toc li{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+ol.toc li i{flex:1;border-bottom:1px dotted var(--sub);transform:translateY(-4px)}
+ol.toc .pg{min-width:2em;text-align:end;font-variant-numeric:tabular-nums}
+section.chap,section#s1{border-top:1px solid var(--line);padding-top:clamp(20px,3vw,40px);margin-top:clamp(20px,3vw,40px)}
+h2 .no{font-size:16px;border:1px solid var(--shu);padding:1px 8px;border-radius:4px}
+.qbox{background:var(--paper);padding:12px 14px;border-radius:6px;margin:4px 0 8px}
+.qbox p{margin:4px 0 0;white-space:pre-wrap}
+.manual{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:6px 14px;margin:6px 0}
+.manual dt{color:var(--sub);font-size:14px;padding-top:2px}.manual dd{margin:0}
+@media(max-width:600px){.manual{grid-template-columns:1fr}.manual dd{margin-bottom:6px}}
+.kind{display:inline-block;border:1px solid var(--shu);color:var(--shu);border-radius:4px;padding:0 6px;font-size:13px;line-height:1.6}
+.tnote{background:var(--paper);padding:8px 12px;border-radius:6px}
+.cover:empty{display:none}
+.cover .sub{font-family:"Shippori Mincho B1",serif;font-size:20px;margin:6px 0 0;color:var(--shu)}
+.chart{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;height:240px;margin:10px 0 14px}
+.yax{display:flex;flex-direction:column;justify-content:space-between;font-size:12px;color:var(--sub);padding-bottom:26px}
+.cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;border-bottom:1px solid var(--line);background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 50%}
+.col2{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.mbar{background:var(--metal);border-radius:3px 3px 0 0;display:flex;justify-content:center;align-items:flex-start;min-height:18px}
+.mbar.hi{background:var(--shu)}.mbar.lo{background:var(--water)}
+.mbar b{color:#fff;font-size:11px;padding-top:2px}
+.ml{font-size:12px;color:var(--sub);height:22px;line-height:22px;white-space:nowrap}
+.ptype{border:1px solid var(--line);border-inline-start:4px solid var(--shu);padding:8px 12px;border-radius:4px;margin:6px 0 10px}
+.ptype b{font-family:"Shippori Mincho B1",serif;font-size:20px;margin-inline-end:6px}
+.mx td b{font-size:14px;font-family:"Noto Sans JP",sans-serif}
+.copts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 18px;margin:8px 0}
+.areas{margin:6px 0 4px}.areas .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 9.5em;gap:10px;align-items:center;margin:5px 0}
+.areas .t{height:14px;background:var(--paper);border-radius:3px;overflow:hidden}.areas .t i{display:block;height:100%;background:var(--shu)}
+.areas .lab{font-size:14px}.areas .v{font-size:13px;color:var(--sub);text-align:start;white-space:nowrap}
+.kufu{font-size:11px;color:var(--shu);margin-inline-start:8px}
+.anotes{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;margin:6px 0 0;font-size:15px}.anotes dt{color:var(--sub);font-size:14px}.anotes dd{margin:0}
+.ctoc li span:first-child{min-width:0}
+.endbox{background:var(--paper);padding:14px 16px;border-radius:6px;margin-top:10px}
+.wheel{display:block;max-width:100%;height:auto;margin:6px auto 12px}
+.lc{display:block;height:auto;max-width:760px;margin:6px 0}
+.yl{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:13px;white-space:nowrap}
+.yl.up{border-color:var(--shu);color:var(--shu)}.yl.dn{border-color:var(--water);color:var(--water)}
+.gl dt{font-weight:500}
+.systabs{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0}
+.systabs button{border-radius:999px;padding:8px 16px;font-family:"Shippori Mincho B1",serif;font-weight:800}
+.systabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#latwrap.hl{color:var(--shu)}
+.sgrid,.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);max-width:520px;margin:8px 0 12px}
+.sg,.kc{border:1px solid var(--line);padding:10px 6px;text-align:center;min-height:70px}
+.sg span,.kc span{display:block;font-size:12px;color:var(--sub)}.sg b,.kc b{font-family:"Shippori Mincho B1",serif;font-size:20px}
+.sg.ctr{background:var(--paper)}.sg.ctr b{color:var(--shu)}.sg.ju b{font-size:17px}.sg.emp{background:transparent}
+.qgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);max-width:560px;margin:8px 0 12px}
+.qc{border:1px solid var(--line);padding:8px 4px;text-align:center;min-height:118px;display:flex;flex-direction:column;gap:1px}
+.qc span{font-size:12px;color:var(--sub)}.qc em{font-style:normal;font-size:13px}.qc b{font-family:"Shippori Mincho B1",serif;font-size:19px}.qc i{font-style:normal;font-size:13px}.qc small{font-size:12px;color:var(--sub)}
+.qc.me{background:light-dark(#fdf0ec,#2b1c18)}.qc.me b{color:var(--shu)}.qc.mid{justify-content:center;background:var(--paper)}
+.sgt th,.sgt td{text-align:center;white-space:nowrap}.sgt td:first-child,.sgt th:first-child{text-align:start;white-space:normal}.sgt td.dot{color:var(--shu);font-size:18px}
+h3.sgh{margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}
+.systabs .sgbtn{border-color:var(--shu);color:var(--shu)}.systabs .sgbtn[aria-pressed=true]{background:var(--shu);color:#fff;border-color:var(--shu)}
+.kc.me{background:light-dark(#fdf0ec,#2b1c18)}.kc.me b{color:var(--shu)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px}
+.blk{margin-bottom:26px}
+.basis{font-size:13.5px;color:var(--sub);margin:4px 0 0;padding-inline-start:3.2em;text-indent:-3.2em}
+.basis::before{content:"根拠";color:var(--shu);font-weight:700;margin-inline-end:.8em;border:1px solid var(--shu);padding:0 4px;border-radius:3px;font-size:12px}
+.lead{font-size:17px;max-width:70ch}
+ol.list,ul.list{padding-inline-start:1.4em;margin:6px 0}
+ol.list li,ul.list li{margin:6px 0}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 8px;font-size:13px;margin:2px 4px 2px 0}
+section.sec{border-top:1px solid var(--line)}
+.wait{color:var(--sub);font-size:15px;padding:12px 0}
+.wait::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--shu);margin-inline-end:10px;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.wait::before{animation:none}}
+.err{color:var(--shu);font-size:14px}
+pre,.scroll{overflow-x:auto}
+.scroll table td,.scroll table th{white-space:nowrap}
+pre.copy{white-space:pre-wrap;font-size:12.5px;background:var(--paper);padding:12px;border-radius:6px;max-height:260px;overflow:auto}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--sub)}
+.tabs{display:flex;gap:0;padding-block:0;border-bottom:1px solid var(--line);background:var(--paper)}
+.tabs .wrap{display:flex;gap:4px;width:100%}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:12px 18px;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:18px;color:var(--sub)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--shu)}
+.reg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin:14px 0}
+@media(max-width:600px){.reg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.reg button{grid-column:1/-1}}
+.people{list-style:none;padding:0;margin:0}
+.people li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.people li input[type=checkbox]{width:24px;height:24px;min-height:0;margin:0}
+.people .who b{font-size:17px}.people .who span{display:block;font-size:13px;color:var(--sub)}
+.people .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.people .act select{width:auto;margin:0;min-height:40px;padding:6px 8px;font-size:14px}
+.people .act button{min-height:40px;padding:6px 12px;font-size:14px}
+@media(max-width:600px){.people li{grid-template-columns:auto minmax(0,1fr)}.people .act{grid-column:1/-1;justify-content:flex-start;padding-inline-start:36px}}
+.mx th,.mx td{text-align:center;white-space:nowrap}
+.mx td.ok{background:light-dark(#e8f3ec,#16291d)}.mx td.ng{background:light-dark(#fbe9e5,#2e1915)}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 24px;margin:8px 0}
+.facts p{margin:2px 0;font-size:14px}
+.facts .g::before{content:"＋ ";color:var(--wood);font-weight:700}.facts .b::before{content:"－ ";color:var(--shu);font-weight:700}.facts .n::before{content:"・ ";color:var(--sub)}
+.pairsub{color:var(--sub);font-size:14px;font-family:"Noto Sans JP",sans-serif;font-weight:500}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:9;color:#fff;font-size:18px}
+/* PDF用：明るい紙面に固定 */
+.pdfmode{color-scheme:light}
+.pdfmode main{width:760px;max-width:none;--bg:#fff;--paper:#f6f5f1;--ink:#1b1b1f;--sub:#5d5d66;--line:#dcdad3;--shu:#c8341a;--wood:#2f7d4f;--fire:#c8341a;--earth:#9a6a12;--metal:#6b7684;--water:#234a8c;background:#fff;color:#1b1b1f}
+.pdfmode main .col.day{background:#fff}.pdfmode main tr.now td{background:#fdf0ec}.pdfmode main .mx td.ok{background:#e8f3ec}.pdfmode main .mx td.ng{background:#fbe9e5}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--sub)}.stack td:empty{display:none}.col .g{font-size:11px}.seal{width:42px;height:42px;font-size:12px;right:-4px}}
+.pdfmode .stack thead{display:table-header-group}.pdfmode .stack tr{display:table-row}.pdfmode .stack td{display:table-cell;padding:8px;border-bottom:1px solid #dcdad3}.pdfmode .stack td::before{content:none}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.lockbox{background:var(--paper);padding:20px;border-radius:8px}
+.unl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}
+.unl label{flex:1 1 220px}
+.cover{margin-top:8px}
+@media print{header.band,.noprint{display:none!important}body{background:#fff;color:#000}section.chap{break-inside:auto}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>5占術 鑑定レポート</h1>
+<p>四柱推命・算命学・九星気学・西洋占星術・奇門遁甲の5つを、生年月日からその場で計算して重ね合わせます。</p>
+<form id="f" autocomplete="off">
+  <label>生年月日<input type="date" id="bd" required min="1901-01-01" max="2049-12-31"></label>
+  <div><label class="lab" for="bt">出生時刻</label><input type="time" id="bt"><label class="inline"><input type="checkbox" id="tu">時刻がわからない</label></div>
+  <div role="radiogroup" aria-labelledby="sexl"><span class="lab" id="sexl">性別</span><span class="seg"><label><input type="radio" name="sex" value="F" checked><span>女性</span></label><label><input type="radio" name="sex" value="M"><span>男性</span></label></span></div>
+  <label>出生地（都道府県）<select id="pref"></select></label>
+  <label>市区・郡<select id="muni"></select></label>
+  <label>呼び名（任意）<input type="text" id="nick" maxlength="24" placeholder="例：さくら"></label>
+  <div id="geo" class="wide" hidden><label>経度（東経）<input type="number" id="lon" step="0.01"></label><label>緯度（北緯）<input type="number" id="lat" step="0.01"></label></div>
+</form>
+<p class="note">入力した生年月日は、このページの中だけで計算に使います。外部には送信しません。</p>
+<select id="tz" hidden></select><select id="my" hidden></select>
+</div></header>
+<main id="out" class="wrap band"></main>
+<footer class="wrap band" style="padding-top:0"><p class="note">© 大阪から来た占い師｜命式ノート</p></footer>
+<script>
+const STEMS='甲乙丙丁戊己庚辛壬癸'.split('');
+const BRANCHES='子丑寅卯辰巳午未申酉戌亥'.split('');
+const EL=['木','火','土','金','水'];
+const stemEl=s=>Math.floor(s/2);
+const BR_EL=[4,2,0,0,2,1,1,2,3,3,2,4];
+const BR_POL=[0,1,0,1,0,1,0,1,0,1,0,1];
+// 蔵干: [余気, 中気, 本気] (本気が最後)
+const HIDDEN=[[8,9],[9,7,5],[4,2,0],[0,1],[1,9,4],[4,6,2],[2,5,3],[3,1,5],[4,8,6],[6,7],[7,3,4],[4,0,8]];
+const TEN=['比肩','劫財','食神','傷官','偏財','正財','偏官','正官','偏印','印綬'];
+const TWELVE=['長生','沐浴','冠帯','建禄','帝旺','衰','病','死','墓','絶','胎','養'];
+const CHANGSHENG=[11,6,2,9,2,9,5,0,8,3];
+const mod=(a,n)=>((a%n)+n)%n;
+const rad=d=>d*Math.PI/180;
+const gz=i=>STEMS[i%10]+BRANCHES[i%12];
+const gzIdx=(s,b)=>mod(6*s-5*b,60);
+function tenGod(day,o){
+  const de=stemEl(day),oe=stemEl(o),same=(day%2)===(o%2);
+  const rel=mod(oe-de,5); // 0同 1我生 2我剋 3剋我 4生我
+  const base=[0,2,4,6,8][rel];
+  return TEN[base+(same?0:1)];
+}
+function twelve(day,br){
+  const st=CHANGSHENG[day];
+  return TWELVE[day%2===0?mod(br-st,12):mod(st-br,12)];
+}
+function jdFromUTC(ms){return ms/86400000+2440587.5}
+function msFromJD(jd){return (jd-2440587.5)*86400000}
+const DT=[[1900,-2.8],[1910,10.4],[1920,21.2],[1930,24.0],[1940,24.3],[1950,29.1],[1960,33.2],[1970,40.2],[1980,50.5],[1990,56.9],[2000,63.8],[2010,66.1],[2020,69.4],[2030,71],[2050,75]];
+function deltaT(y){
+  if(y<DT[0][0]||y>DT[DT.length-1][0]){const u=(y-1820)/100;return 32.2*u*u-20}
+  for(let i=1;i<DT.length;i++)if(y<=DT[i][0]){const [a,b]=DT[i-1],[c,d]=DT[i];return b+(d-b)*(y-a)/(c-a)}
+}
+const VL=[
+[[175347046,0,0],[3341656,4.6692568,6283.07585],[34894,4.6261,12566.1517],[3497,2.7441,5753.3849],[3418,2.8289,3.5231],[3136,3.6277,77713.7715],[2676,4.4181,7860.4194],[2343,6.1352,3930.2097],[1324,0.7425,11506.7698],[1273,2.0371,529.691],[1199,1.1096,1577.3435],[990,5.233,5884.927],[902,2.045,26.298],[857,3.508,398.149],[780,1.179,5223.694],[753,2.533,5507.553],[505,4.583,18849.228],[492,4.205,775.523],[357,2.92,0.067],[317,5.849,11790.629],[284,1.899,796.298],[271,0.315,10977.079],[243,0.345,5486.778],[206,4.806,2544.314],[205,1.869,5573.143],[202,2.458,6069.777],[156,0.833,213.299],[132,3.411,2942.463],[126,1.083,20.775],[115,0.645,0.98],[103,0.636,4694.003],[102,0.976,15720.839],[102,4.267,7.114],[99,6.21,2146.17],[98,0.68,155.42],[86,5.98,161000.69],[85,1.3,6275.96],[85,3.67,71430.7],[80,1.81,17260.15],[79,3.04,12036.46],[75,1.76,5088.63],[74,3.5,3154.69],[74,4.68,801.82],[70,0.83,9437.76],[62,3.98,8827.39],[61,1.82,7084.9],[57,2.78,6286.6],[56,4.39,14143.5],[56,3.47,6279.55],[52,0.19,12139.55],[52,1.33,1748.02],[51,0.28,5856.48],[49,0.49,1194.45],[41,5.37,8429.24],[41,2.4,19651.05],[39,6.17,10447.39],[37,6.04,10213.29],[37,2.57,1059.38],[36,1.71,2352.87],[36,1.78,6812.77],[33,0.59,17789.85],[30,0.44,83996.85],[30,2.74,1349.87],[25,3.16,4690.48]],
+[[628331966747,0,0],[206059,2.678235,6283.07585],[4303,2.6351,12566.1517],[425,1.59,3.523],[119,5.796,26.298],[109,2.966,1577.344],[93,2.59,18849.23],[72,1.14,529.69],[68,1.87,398.15],[67,4.41,5507.55],[59,2.89,5223.69],[56,2.17,155.42],[45,0.4,796.3],[36,0.47,775.52],[29,2.65,7.11],[21,5.34,0.98],[19,1.85,5486.78],[19,4.97,213.3],[17,2.99,6275.96],[16,0.03,2544.31],[16,1.43,2146.17],[15,1.21,10977.08],[12,2.83,1748.02],[12,3.26,5088.63],[12,5.27,1194.45],[12,2.08,4694],[11,0.77,553.57],[10,1.3,6286.6],[10,4.24,1349.87],[9,2.7,242.73],[9,5.64,951.72],[8,5.3,2352.87],[6,2.65,9437.76],[6,4.67,4690.48]],
+[[52919,0,0],[8720,1.0721,6283.0758],[309,0.867,12566.152],[27,0.05,3.52],[16,5.19,26.3],[16,3.68,155.42],[10,0.76,18849.23],[9,2.06,77713.77],[7,0.83,775.52],[5,4.66,1577.34],[4,1.03,7.11],[4,3.44,5573.14],[3,5.14,796.3],[3,6.05,5507.55],[3,1.19,242.73],[3,6.12,529.69],[3,0.31,398.15],[3,2.28,553.57],[2,4.38,5223.69],[2,3.75,0.98]],
+[[289,5.844,6283.076],[35,0,0],[17,5.49,12566.15],[3,5.2,155.42],[1,4.72,3.52],[1,5.3,18849.23],[1,5.97,242.73]],
+[[114,3.142,0],[8,4.13,6283.08],[1,3.84,12566.15]],
+[[1,3.14,0]]];
+function sun(jdUT){
+  const y=2000+(jdUT-2451545)/365.25;
+  const jde=jdUT+deltaT(y)/86400;
+  const T=(jde-2451545)/36525, tau=T/10;
+  let L=0;VL.forEach((ser,n)=>{let s=0;for(const [A,B,C] of ser)s+=A*Math.cos(B+C*tau);L+=s*tau**n});
+  L=L/1e8*180/Math.PI;
+  const M=357.52911+35999.05029*T;
+  const R=1.000140-0.016708*Math.cos(rad(M))-0.000139*Math.cos(rad(2*M));
+  const om=125.04452-1934.136261*T, Ls=280.4665+36000.7698*T, Lm=218.3165+481267.8813*T;
+  const dpsi=(-17.2*Math.sin(rad(om))-1.32*Math.sin(rad(2*Ls))-0.23*Math.sin(rad(2*Lm))+0.21*Math.sin(rad(2*om)))/3600;
+  const deps=(9.2*Math.cos(rad(om))+0.57*Math.cos(rad(2*Ls))+0.1*Math.cos(rad(2*Lm))-0.09*Math.cos(rad(2*om)))/3600;
+  const lam=mod(L+180-0.09033/3600+dpsi-20.4898/3600/R,360);
+  const eps=23.439291-0.0130042*T+deps;
+  const a=Math.atan2(Math.cos(rad(eps))*Math.sin(rad(lam)),Math.cos(rad(lam)))*180/Math.PI;
+  const L0=280.4664567+360007.6982779*tau;
+  const e=mod(L0-0.0057183-a+dpsi*Math.cos(rad(eps))+180,360)-180;
+  return {lam,eot:e*4};
+}
+function findTerm(jd0,target,dir){
+  // dir=+1: 次の到達, -1: 直前の到達
+  let d=mod(target-sun(jd0).lam,360);
+  let jd=dir>0?jd0+d/360*365.2422:jd0-(360-d)/360*365.2422;
+  if(dir<0&&d===0)jd=jd0;
+  for(let i=0;i<8;i++){const diff=mod(target-sun(jd).lam+180,360)-180;jd+=diff/360*365.2422;}
+  return jd;
+}
+const TERM_NAMES=['立春','啓蟄','清明','立夏','芒種','小暑','立秋','白露','寒露','立冬','大雪','小寒'];
+function yearMonth(ms,localYear,localMonth){
+  const s=sun(jdFromUTC(ms));
+  const k=Math.floor(mod(s.lam-315,360)/30);
+  let Y=localYear;
+  if(localMonth<=2&&(k===10||k===11))Y--;
+  const yi=mod(Y-4,60);
+  const ms0=mod(yi%10,5)*2+2;
+  const mStem=mod(ms0+k,10),mBr=mod(2+k,12);
+  return {Y,yi,k,mi:gzIdx(mStem,mBr),lam:s.lam};
+}
+// input: {y,m,d,hh,mi(分) or null,tz:9,lon,corr:'true'|'lon'|'none',dayBoundary:'0'|'23',sex:'M'|'F'}
+function chart(inp){
+  const hasTime=inp.hh!=null&&inp.hh!=='';
+  const hh=hasTime?+inp.hh:12, mn=hasTime?+(inp.min||0):0;
+  const ms=Date.UTC(inp.y,inp.m-1,inp.d,hh,mn)-(inp.tz+(inp.dst?1:0))*3600000;
+  const jd=jdFromUTC(ms);
+  const s=sun(jd);
+  const ym=yearMonth(ms,inp.y,inp.m);
+  let corrMin=inp.dst?-60:0,lonMin=0;
+  if(inp.corr!=='none'){lonMin=(inp.lon-inp.tz*15)*4;corrMin+=lonMin+(inp.corr==='true'?s.eot:0);}
+  const solarMs=Date.UTC(inp.y,inp.m-1,inp.d,hh,mn)+corrMin*60000;
+  const sd=new Date(solarMs);
+  let dayMs=Date.UTC(sd.getUTCFullYear(),sd.getUTCMonth(),sd.getUTCDate());
+  const sh=sd.getUTCHours()+sd.getUTCMinutes()/60;
+  const lateZi=hasTime&&sh>=23;
+  if(lateZi&&inp.dayBoundary==='23')dayMs+=86400000;
+  const djd=Math.floor(jdFromUTC(dayMs)+0.5);
+  const di=mod(djd+49,60);
+  let hi=null;
+  if(hasTime){
+    const hb=Math.floor((sh+1)/2)%12;
+    const stemDay=(lateZi&&inp.dayBoundary!=='23')?(di+1)%10:di%10;
+    const hs=mod(mod(stemDay,5)*2+hb,10);
+    hi=gzIdx(hs,hb);
+  }
+  const day=di%10;
+  const pillars=[
+    {key:'時柱',i:hi},{key:'日柱',i:di},{key:'月柱',i:ym.mi},{key:'年柱',i:ym.yi}
+  ].map(p=>{
+    if(p.i==null)return {key:p.key,none:true};
+    const st=p.i%10,br=p.i%12;
+    return {key:p.key,i:p.i,gz:gz(p.i),stem:STEMS[st],branch:BRANCHES[br],st,br,
+      stemGod:p.key==='日柱'?'日主':tenGod(day,st),
+      hidden:HIDDEN[br].map(h=>({stem:STEMS[h],god:tenGod(day,h),el:EL[stemEl(h)]})),
+      branchGod:tenGod(day,HIDDEN[br][HIDDEN[br].length-1]),
+      twelve:twelve(day,br),stemEl:EL[stemEl(st)],brEl:EL[BR_EL[br]]};
+  });
+  // 五行
+  const cnt=[0,0,0,0,0],w=[0,0,0,0,0];
+  pillars.forEach(p=>{if(p.none)return;cnt[stemEl(p.st)]++;cnt[BR_EL[p.br]]++;
+    w[stemEl(p.st)]+=1;
+    const h=HIDDEN[p.br];const ws=h.length===2?[0.3,0.7]:[0.1,0.3,0.6];
+    const mult=p.key==='月柱'?2:1;
+    h.forEach((x,j)=>w[stemEl(x)]+=ws[j]*mult);});
+  const de=stemEl(day);
+  const support=w[de]+w[mod(de-1,5)],total=w.reduce((a,b)=>a+b,0);
+  // 空亡
+  const xb=mod(di-di%10,12);
+  const kuu=[BRANCHES[(xb+10)%12],BRANCHES[(xb+11)%12]];
+  // 大運
+  const yang=ym.yi%10%2===0;
+  const forward=(yang&&inp.sex==='M')||(!yang&&inp.sex==='F');
+  const prevT=315+30*ym.k, nextT=315+30*(ym.k+1);
+  const prevJD=findTerm(jd,mod(prevT,360),-1), nextJD=findTerm(jd,mod(nextT,360),+1);
+  const days=forward?nextJD-jd:jd-prevJD;
+  const startAge=days/3;
+  const birthFrac=inp.y+(Date.UTC(inp.y,inp.m-1,inp.d)-Date.UTC(inp.y,0,1))/(365.2422*86400000);
+  const daiun=[];
+  for(let n=1;n<=10;n++){
+    const i=mod(ym.mi+(forward?n:-n),60);
+    const a0=startAge+10*(n-1);
+    daiun.push({i,gz:gz(i),from:a0,to:a0+10,fromYear:Math.floor(birthFrac+a0),toYear:Math.floor(birthFrac+a0+10),
+      stemGod:tenGod(day,i%10),branchGod:tenGod(day,HIDDEN[i%12].slice(-1)[0]),twelve:twelve(day,i%12)});
+  }
+  // 干合・支の関係
+  const rel=[];const P=pillars.filter(p=>!p.none);
+  const HE=[[0,5],[1,6],[2,7],[3,8],[4,9]];
+  const LIU=[[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]];
+  for(let a=0;a<P.length;a++)for(let b=a+1;b<P.length;b++){
+    const x=P[a],y=P[b];
+    if(HE.some(([p,q])=>(x.st===p&&y.st===q)||(x.st===q&&y.st===p)))rel.push(`${x.key}${x.stem}と${y.key}${y.stem}の干合`);
+    if(mod(x.br-y.br,12)===6)rel.push(`${x.key}${x.branch}と${y.key}${y.branch}の冲`);
+    if(LIU.some(([p,q])=>(x.br===p&&y.br===q)||(x.br===q&&y.br===p)))rel.push(`${x.key}${x.branch}と${y.key}${y.branch}の支合`);
+    const pair=[x.br,y.br].sort((m,n)=>m-n).join(',');
+    if(pair==='0,3')rel.push(`${x.key}${x.branch}と${y.key}${y.branch}の刑（子卯）`);
+    if(x.br===y.br&&[4,6,9,11].includes(x.br))rel.push(`${x.key}と${y.key}の${x.branch}${x.branch}自刑`);
+    if(['2,5','5,8','2,8'].includes(pair))rel.push(`${x.key}${x.branch}と${y.key}${y.branch}の刑（寅巳申）`);
+    if(['1,10','7,10','1,7'].includes(pair))rel.push(`${x.key}${x.branch}と${y.key}${y.branch}の刑（丑戌未）`);
+  }
+  const brs=new Set(P.map(p=>p.br));
+  [[8,0,4,'水'],[11,3,7,'木'],[2,6,10,'火'],[5,9,1,'金']].forEach(([a,b,c,e])=>{
+    const n=[a,b,c].filter(x=>brs.has(x)).length;
+    if(n===3)rel.push(`${BRANCHES[a]}${BRANCHES[b]}${BRANCHES[c]}の三合${e}局`);
+    else if(n===2&&brs.has(b))rel.push(`${[a,b,c].filter(x=>brs.has(x)).map(x=>BRANCHES[x]).join('')}の半会（${e}）`);
+  });
+  return {inp,hasTime,ms,jd,lam:s.lam,eot:s.eot,lonMin,corrMin,solarMs,lateZi,pillars,day,
+    dayStem:STEMS[day],dayEl:EL[de],cnt,w,supportRatio:support/total,kuu,
+    year:ym.Y,month:ym.k,forward,startAge,daiun,rel,
+    prevTerm:{name:TERM_NAMES[mod(ym.k,12)],ms:msFromJD(prevJD)},nextTerm:{name:TERM_NAMES[mod(ym.k+1,12)],ms:msFromJD(nextJD)}};
+}
+function yearInfo(day,Y){
+  const i=mod(Y-4,60);
+  return {Y,i,gz:gz(i),stemGod:tenGod(day,i%10),branchGod:tenGod(day,HIDDEN[i%12].slice(-1)[0]),twelve:twelve(day,i%12)};
+}
+function currentSolarYear(nowMs){
+  const d=new Date(nowMs+9*3600000);
+  return yearMonth(nowMs,d.getUTCFullYear(),d.getUTCMonth()+1).Y;
+}
+function termTime(Y,idx){ // idx 0=立春
+  const target=mod(315+30*idx,360);
+  const guess=jdFromUTC(Date.UTC(Y,1,4))+idx*30.44;
+  return msFromJD(findTerm(guess-5,target,+1));
+}
+if(typeof module!=='undefined'&&typeof window==='undefined')module.exports={chart,yearInfo,currentSolarYear,termTime,sun,gz};
+
+// ---------- 月・ASC（西洋占星術） ----------
+const MOON_T=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487]];
+function moon(jdUT){
+  const y=2000+(jdUT-2451545)/365.25,jde=jdUT+deltaT(y)/86400,T=(jde-2451545)/36525;
+  const Lp=218.3164477+481267.88123421*T-0.0015786*T*T,D=297.8501921+445267.1114034*T-0.0018819*T*T,M=357.5291092+35999.0502909*T-0.0001536*T*T,Mp=134.9633964+477198.8675055*T+0.0087414*T*T,F=93.2720950+483202.0175233*T-0.0036539*T*T,E=1-0.002516*T-0.0000074*T*T;
+  let l=0;for(const [d,m,mp,f,c] of MOON_T){const e=Math.abs(m)===1?E:Math.abs(m)===2?E*E:1;l+=c*e*Math.sin(rad(d*D+m*M+mp*Mp+f*F))}
+  const A1=119.75+131.849*T,A2=53.09+479264.290*T;l+=3958*Math.sin(rad(A1))+1962*Math.sin(rad(Lp-F))+318*Math.sin(rad(A2));
+  const om=125.04452-1934.136261*T,Ls=280.4665+36000.7698*T,Lm=218.3165+481267.8813*T;
+  const dpsi=(-17.2*Math.sin(rad(om))-1.32*Math.sin(rad(2*Ls))-0.23*Math.sin(rad(2*Lm))+0.21*Math.sin(rad(2*om)))/3600;
+  return mod(Lp+l/1e6+dpsi,360);
+}
+function ascendant(jdUT,lon,lat){
+  const T=(jdUT-2451545)/36525;
+  const gmst=mod(280.46061837+360.98564736629*(jdUT-2451545)+0.000387933*T*T-T*T*T/38710000,360);
+  const ramc=mod(gmst+lon,360),eps=rad(23.439291-0.0130042*T);
+  const a=Math.atan2(Math.cos(rad(ramc)),-(Math.sin(rad(ramc))*Math.cos(eps)+Math.tan(rad(lat))*Math.sin(eps)))*180/Math.PI;
+  return mod(a,360);
+}
+const SIGNS=['牡羊座','牡牛座','双子座','蟹座','獅子座','乙女座','天秤座','蠍座','射手座','山羊座','水瓶座','魚座'];
+const SIGN_EL=['火','地','風','水'];
+// ---------- 九星 ----------
+const KYU=['','一白水星','二黒土星','三碧木星','四緑木星','五黄土星','六白金星','七赤金星','八白土星','九紫火星'];
+const KYU_EL=[null,4,2,0,0,2,3,3,2,1]; // EL index 木0火1土2金3水4
+const PAL=['中宮','乾宮','兌宮','艮宮','離宮','坎宮','坤宮','震宮','巽宮'];
+const PAL_DIR={'乾宮':'北西','兌宮':'西','艮宮':'北東','離宮':'南','坎宮':'北','坤宮':'南西','震宮':'東','巽宮':'南東','中宮':'中央'};
+const OPP={'乾宮':'巽宮','巽宮':'乾宮','兌宮':'震宮','震宮':'兌宮','艮宮':'坤宮','坤宮':'艮宮','離宮':'坎宮','坎宮':'離宮'};
+const kyuYear=Y=>{const s=mod(1-(Y-2026),9);return s===0?9:s};
+const kyuMonth=(ys,k)=>{const feb=[1,4,7].includes(ys)?8:[2,5,8].includes(ys)?2:5;const s=mod(feb-k,9);return s===0?9:s};
+const palaceOf=(center,star)=>PAL[mod(star-center,9)];
+const starAt=(center,pal)=>{const i=PAL.indexOf(pal);const s=mod(center+i,9);return s===0?9:s};
+// ---------- 算命学 ----------
+const SHUSEI={'比肩':'貫索星','劫財':'石門星','食神':'鳳閣星','傷官':'調舒星','偏財':'禄存星','正財':'司禄星','偏官':'車騎星','正官':'牽牛星','偏印':'龍高星','印綬':'玉堂星'};
+const JUSEI={'胎':'天報星','養':'天印星','長生':'天貴星','沐浴':'天恍星','冠帯':'天南星','建禄':'天禄星','帝旺':'天将星','衰':'天堂星','病':'天胡星','死':'天極星','墓':'天庫星','絶':'天馳星'};
+const JUSEI_E={'天報星':3,'天印星':6,'天貴星':9,'天恍星':7,'天南星':10,'天禄星':11,'天将星':12,'天堂星':8,'天胡星':4,'天極星':2,'天庫星':5,'天馳星':1};
+// 二十八元（節入りからの日数で蔵干を選ぶ）[日数の上限, 干]
+const NIJU8=[[[99,9]],[[9,9],[12,7],[99,5]],[[7,4],[14,2],[99,0]],[[99,1]],[[9,1],[12,9],[99,4]],[[5,4],[14,6],[99,2]],[[19,5],[99,3]],[[9,3],[12,1],[99,5]],[[10,4],[13,8],[99,6]],[[99,7]],[[9,7],[12,3],[99,4]],[[12,0],[99,8]]];
+const zokan=(br,day)=>{for(const [lim,st] of NIJU8[br])if(day<=lim)return st;return NIJU8[br].slice(-1)[0][1]};
+if(typeof module!=='undefined'&&typeof window==='undefined')module.exports.extra={moon,ascendant,kyuYear,kyuMonth,palaceOf,starAt,zokan,SIGNS};
+
+// ---------- 奇門遁甲（時家・転盤・拆補法／時刻不明は日家） ----------
+const QM_TERMS=['冬至','小寒','大寒','立春','雨水','啓蟄','春分','清明','穀雨','立夏','小満','芒種','夏至','小暑','大暑','立秋','処暑','白露','秋分','寒露','霜降','立冬','小雪','大雪'];
+const QM_KYOKU=[[1,7,4],[2,8,5],[3,9,6],[8,5,2],[9,6,3],[1,7,4],[3,9,6],[4,1,7],[5,2,8],[4,1,7],[5,2,8],[6,3,9],[9,3,6],[8,2,5],[7,1,4],[2,5,8],[1,4,7],[9,3,6],[7,1,4],[6,9,3],[5,8,2],[6,9,3],[5,8,2],[4,7,1]];
+const QM_SEQ=[4,5,6,7,8,9,3,2,1];
+const QM_RING=[1,8,3,4,9,2,7,6];
+const QM_STAR={1:'天蓬',2:'天芮',3:'天沖',4:'天輔',5:'天禽',6:'天心',7:'天柱',8:'天任',9:'天英'};
+const QM_DOOR={1:'休門',8:'生門',3:'傷門',4:'杜門',9:'景門',2:'死門',7:'驚門',6:'開門'};
+const QM_GODS=['値符','騰蛇','太陰','六合','白虎','玄武','九地','九天'];
+const QM_XUN=[4,5,6,7,8,9];
+const QM_PAL={1:'坎',2:'坤',3:'震',4:'巽',5:'中',6:'乾',7:'兌',8:'艮',9:'離'};
+const QM_DIR={1:'北',2:'南西',3:'東',4:'南東',5:'中央',6:'北西',7:'西',8:'北東',9:'南'};
+const QM_EL={1:4,2:2,3:0,4:0,5:2,6:3,7:3,8:2,9:1};
+const GENN=['上元','中元','下元'];
+function qimen(c){
+  const P=k=>c.pillars.find(p=>p.key===k);const day=P('日柱'),hour=P('時柱');
+  const di=day.i,useHour=c.hasTime&&!hour.none;let yang,kyoku,gen,term,pi;
+  if(useHour){const lam=sun(c.jd).lam,t=Math.floor(mod(lam-270,360)/15);yang=t<12;term=QM_TERMS[t];
+    const fu=di-(di%10)%5,fb=mod(fu,12);gen=[0,6,3,9].includes(fb)?0:[2,8,5,11].includes(fb)?1:2;kyoku=QM_KYOKU[t][gen];pi=hour.i}
+  else{const dn=Math.floor(Date.UTC(c.inp.y,c.inp.m-1,c.inp.d)/86400000);const jd=dn+2440587.5+0.5;
+    const ws=findTerm(jd,270,-1),ss=findTerm(jd,90,-1);
+    const startOf=sjd=>{const sd=Math.floor((sjd-2440587.5)+9/24);const idx=mod(sd+2440588+49,60);return sd+mod(60-idx,60)};
+    let cand=[[ws,true],[ss,false]].map(([s,y])=>({y,st:startOf(s)})).filter(o=>o.st<=dn).sort((a,b)=>b.st-a.st);
+    if(!cand.length){const pw=findTerm(ws-10,270,-1),ps=findTerm(ss-10,90,-1);cand=[[pw,true],[ps,false]].map(([s,y])=>({y,st:startOf(s)})).filter(o=>o.st<=dn).sort((a,b)=>b.st-a.st)}
+    const o=cand[0];yang=o.y;gen=Math.min(2,Math.floor((dn-o.st)/60));kyoku=yang?[1,7,4][gen]:[9,3,6][gen];term=yang?'冬至後':'夏至後';pi=di}
+  const earth={};for(let i=0;i<9;i++){const p=yang?mod(kyoku-1+i,9)+1:mod(kyoku-1-i,9)+1;earth[p]=QM_SEQ[i]}
+  const palOfEarth=st=>+Object.keys(earth).find(p=>earth[p]===st);
+  const xun=Math.floor(pi/10),yi=QM_XUN[xun],pYi=palOfEarth(yi),home=pYi===5?2:pYi;
+  const zhifu=QM_STAR[home],zhishi=QM_DOOR[home];
+  const ps=pi%10,stemPos=ps===0?yi:ps;let target=palOfEarth(stemPos);if(target===5)target=2;
+  const shift=mod(QM_RING.indexOf(target)-QM_RING.indexOf(home),8);
+  const pal={};for(let p=1;p<=9;p++)pal[p]={p,earth:earth[p],heaven:[],star:[],door:'',god:''};
+  for(const h of QM_RING){const to=QM_RING[(QM_RING.indexOf(h)+shift)%8];pal[to].star.push(QM_STAR[h]);pal[to].heaven.push(earth[h]);if(h===2){pal[to].star.push('天禽');pal[to].heaven.push(earth[5])}}
+  const cnt=pi%10;let dp=yang?mod(pYi-1+cnt,9)+1:mod(pYi-1-cnt,9)+1;if(dp===5)dp=2;
+  const dshift=mod(QM_RING.indexOf(dp)-QM_RING.indexOf(home),8);
+  for(const h of QM_RING){pal[QM_RING[(QM_RING.indexOf(h)+dshift)%8]].door=QM_DOOR[h]}
+  for(let i=0;i<8;i++){pal[QM_RING[mod(QM_RING.indexOf(target)+(yang?i:-i),8)]].god=QM_GODS[i]}
+  const ds=di%10,dstem=ds===0?QM_XUN[Math.floor(di/10)]:ds;
+  const findHeaven=st=>{for(const p of QM_RING)if(pal[p].heaven.includes(st))return p;return null};
+  const self=findHeaven(dstem);
+  return {yang,kyoku,gen,term,mode:useHour?'時盤':'日盤',pal,zhifu,zhishi,target,dp,self,dstem,findHeaven,pillar:pi};
+}
+if(typeof module!=='undefined'&&typeof window==='undefined')module.exports.qimen=qimen;
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ELC={'木':'wood','火':'fire','土':'earth','金':'metal','水':'water'};
+const PLACES=[["北海道",[["札幌市",141.35],["函館市",140.73],["小樽市",141.0],["旭川市",142.36],["室蘭市",140.97],["釧路市",144.38],["帯広市",143.2],["北見市",143.9],["夕張市",141.97],["岩見沢市",141.78],["網走市",144.27],["留萌市",141.64],["苫小牧市",141.6],["稚内市",141.67],["美唄市",141.85],["芦別市",142.19],["江別市",141.54],["赤平市",142.04],["紋別市",143.35],["士別市",142.4],["名寄市",142.46],["三笠市",141.88],["根室市",145.58],["千歳市",141.65],["滝川市",141.91],["砂川市",141.9],["歌志内市",142.03],["深川市",142.07],["富良野市",142.38],["登別市",141.11],["恵庭市",141.58],["伊達市",140.86],["北広島市",141.56],["石狩市",141.32],["北斗市",140.65],["石狩郡",141.52],["松前郡",140.11],["上磯郡",140.43],["亀田郡",140.69],["茅部郡",140.59],["二海郡",140.27],["山越郡",140.38],["檜山郡",140.13],["爾志郡",140.13],["奥尻郡",139.52],["瀬棚郡",140.01],["久遠郡",139.85],["島牧郡",140.05],["寿都郡",140.24],["磯谷郡",140.53],["虻田郡（倶知安・ニセコ周辺）",140.76],["虻田郡（洞爺湖・豊浦）",140.75],["岩内郡",140.51],["古宇郡",140.5],["積丹郡",140.6],["古平郡",140.64],["余市郡",140.79],["空知郡（南幌・奈井江・上砂川）",141.83],["空知郡（上富良野・中富良野・南富良野）",142.5],["夕張郡",141.73],["樺戸郡",141.73],["雨竜郡",141.95],["上川郡（鷹栖・東川・美瑛など）",142.55],["上川郡（和寒・剣淵・下川）",142.4],["上川郡（新得・清水）",142.9],["中川郡（美深・音威子府・中川）",142.2],["中川郡（幕別・池田・豊頃・本別）",143.5],["増毛郡",141.53],["留萌郡",141.75],["苫前郡",141.65],["天塩郡",141.75],["宗谷郡",141.95],["枝幸郡",142.6],["礼文郡",141.03],["利尻郡",141.2],["網走郡",144.1],["斜里郡",144.6],["常呂郡",143.7],["紋別郡",143.2],["白老郡",141.36],["勇払郡",141.95],["沙流郡",142.15],["新冠郡",142.37],["浦河郡",142.77],["様似郡",142.93],["幌泉郡",143.2],["日高郡",142.5],["有珠郡",140.86],["河東郡",143.1],["河西郡",143.05],["広尾郡",143.3],["足寄郡",143.55],["十勝郡",143.7],["釧路郡",144.45],["厚岸郡",144.85],["川上郡",144.45],["阿寒郡",144.0],["白糠郡",144.07],["野付郡",145.0],["標津郡",145.1],["目梨郡",145.18]]],["青森県",[["青森市",140.74],["弘前市",140.46],["八戸市",141.49],["黒石市",140.6],["五所川原市",140.45],["十和田市",141.21],["つがる市",140.38],["平川市",140.57],["むつ市",141.18],["三沢市",141.37],["東津軽郡",140.7],["西津軽郡",140.1],["中津軽郡",140.38],["南津軽郡",140.6],["北津軽郡",140.5],["上北郡",141.25],["下北郡",141.0],["三戸郡",141.3]]],["岩手県",[["盛岡市",141.15],["宮古市",141.96],["大船渡市",141.72],["花巻市",141.12],["北上市",141.11],["久慈市",141.78],["遠野市",141.53],["一関市",141.13],["陸前高田市",141.63],["釜石市",141.88],["二戸市",141.3],["八幡平市",141.07],["奥州市",141.14],["滝沢市",141.08],["岩手郡",141.2],["紫波郡",141.17],["和賀郡",140.85],["胆沢郡",141.15],["西磐井郡",141.13],["気仙郡",141.58],["上閉伊郡",141.88],["下閉伊郡",141.85],["九戸郡",141.6],["二戸郡",141.25]]],["宮城県",[["仙台市",140.87],["石巻市",141.3],["塩竈市",141.02],["気仙沼市",141.57],["白石市",140.62],["名取市",140.89],["角田市",140.78],["多賀城市",141.0],["岩沼市",140.87],["登米市",141.28],["栗原市",141.02],["東松島市",141.21],["大崎市",140.96],["富谷市",140.9],["刈田郡",140.6],["柴田郡",140.7],["伊具郡",140.78],["亘理郡",140.88],["宮城郡",141.0],["黒川郡",140.85],["加美郡",140.8],["遠田郡",141.05],["牡鹿郡",141.45],["本吉郡",141.45]]],["秋田県",[["秋田市",140.1],["能代市",140.03],["横手市",140.57],["大館市",140.57],["男鹿市",139.85],["湯沢市",140.49],["鹿角市",140.79],["由利本荘市",140.05],["潟上市",140.06],["大仙市",140.48],["北秋田市",140.37],["にかほ市",139.91],["仙北市",140.72],["鹿角郡",140.8],["北秋田郡",140.42],["山本郡",140.1],["南秋田郡",140.05],["仙北郡",140.55],["雄勝郡",140.5]]],["山形県",[["山形市",140.36],["米沢市",140.12],["鶴岡市",139.83],["酒田市",139.84],["新庄市",140.3],["寒河江市",140.28],["上山市",140.28],["村山市",140.38],["長井市",140.04],["天童市",140.38],["東根市",140.4],["尾花沢市",140.41],["南陽市",140.15],["東村山郡",140.3],["西村山郡",140.15],["北村山郡",140.42],["最上郡",140.3],["東置賜郡",140.2],["西置賜郡",139.95],["東田川郡",139.9],["飽海郡",139.9]]],["福島県",[["福島市",140.47],["会津若松市",139.93],["郡山市",140.36],["いわき市",140.89],["白河市",140.21],["須賀川市",140.37],["喜多方市",139.88],["相馬市",140.92],["二本松市",140.43],["田村市",140.57],["南相馬市",140.96],["伊達市",140.56],["本宮市",140.4],["伊達郡",140.55],["安達郡",140.45],["岩瀬郡",140.3],["南会津郡",139.75],["耶麻郡",139.95],["河沼郡",139.8],["大沼郡",139.75],["西白河郡",140.25],["東白川郡",140.4],["石川郡",140.45],["田村郡",140.55],["双葉郡",140.95],["相馬郡",140.85]]],["茨城県",[["水戸市",140.47],["日立市",140.65],["土浦市",140.2],["古河市",139.75],["石岡市",140.29],["結城市",139.88],["龍ケ崎市",140.18],["下妻市",139.97],["常総市",139.99],["常陸太田市",140.53],["高萩市",140.71],["北茨城市",140.75],["笠間市",140.3],["取手市",140.05],["牛久市",140.15],["つくば市",140.11],["ひたちなか市",140.53],["鹿嶋市",140.64],["潮来市",140.56],["守谷市",140.0],["常陸大宮市",140.41],["那珂市",140.47],["筑西市",139.98],["坂東市",139.89],["稲敷市",140.32],["かすみがうら市",140.24],["桜川市",140.09],["神栖市",140.66],["行方市",140.49],["鉾田市",140.52],["つくばみらい市",140.04],["小美玉市",140.35],["東茨城郡",140.4],["那珂郡",140.57],["久慈郡",140.35],["稲敷郡",140.25],["結城郡",139.9],["猿島郡",139.8],["北相馬郡",140.1]]],["栃木県",[["宇都宮市",139.88],["足利市",139.45],["栃木市",139.73],["佐野市",139.59],["鹿沼市",139.75],["日光市",139.6],["小山市",139.8],["真岡市",140.01],["大田原市",140.02],["矢板市",139.92],["那須塩原市",139.98],["さくら市",139.97],["那須烏山市",140.15],["下野市",139.84],["河内郡",139.85],["芳賀郡",140.1],["下都賀郡",139.78],["塩谷郡",139.9],["那須郡",140.1]]],["群馬県",[["前橋市",139.06],["高崎市",139.0],["桐生市",139.33],["伊勢崎市",139.2],["太田市",139.38],["沼田市",139.04],["館林市",139.54],["渋川市",139.01],["藤岡市",139.07],["富岡市",138.89],["安中市",138.89],["みどり市",139.29],["北群馬郡",139.0],["多野郡",138.9],["甘楽郡",138.85],["吾妻郡",138.7],["利根郡",139.1],["佐波郡",139.27],["邑楽郡",139.47]]],["埼玉県",[["さいたま市",139.65],["川越市",139.49],["熊谷市",139.39],["川口市",139.72],["行田市",139.46],["秩父市",139.09],["所沢市",139.47],["飯能市",139.33],["加須市",139.6],["本庄市",139.19],["東松山市",139.4],["春日部市",139.75],["狭山市",139.41],["羽生市",139.55],["鴻巣市",139.52],["深谷市",139.28],["上尾市",139.59],["草加市",139.81],["越谷市",139.79],["蕨市",139.68],["戸田市",139.68],["入間市",139.39],["朝霞市",139.59],["志木市",139.58],["和光市",139.61],["新座市",139.57],["桶川市",139.56],["久喜市",139.67],["北本市",139.53],["八潮市",139.84],["富士見市",139.55],["三郷市",139.87],["蓮田市",139.65],["坂戸市",139.4],["幸手市",139.73],["鶴ヶ島市",139.39],["日高市",139.34],["吉川市",139.84],["ふじみ野市",139.52],["白岡市",139.68],["北足立郡",139.6],["入間郡",139.35],["比企郡",139.35],["秩父郡",139.1],["児玉郡",139.15],["大里郡",139.3],["南埼玉郡",139.7],["北葛飾郡",139.75]]],["千葉県",[["千葉市",140.12],["銚子市",140.83],["市川市",139.93],["船橋市",139.98],["館山市",139.87],["木更津市",139.92],["松戸市",139.9],["野田市",139.86],["茂原市",140.29],["成田市",140.32],["佐倉市",140.22],["東金市",140.37],["旭市",140.65],["習志野市",140.03],["柏市",139.98],["勝浦市",140.32],["市原市",140.12],["流山市",139.9],["八千代市",140.1],["我孫子市",140.03],["鴨川市",140.1],["鎌ケ谷市",140.0],["君津市",139.9],["富津市",139.86],["浦安市",139.88],["四街道市",140.17],["袖ケ浦市",139.95],["八街市",140.32],["印西市",140.15],["白井市",140.06],["富里市",140.34],["南房総市",139.84],["匝瑳市",140.56],["香取市",140.5],["山武市",140.41],["いすみ市",140.39],["大網白里市",140.32],["印旛郡",140.3],["香取郡",140.55],["山武郡",140.4],["長生郡",140.3],["夷隅郡",140.3],["安房郡",139.95]]],["東京都",[["千代田区",139.75],["中央区",139.77],["港区",139.75],["新宿区",139.7],["文京区",139.75],["台東区",139.78],["墨田区",139.8],["江東区",139.82],["品川区",139.73],["目黒区",139.7],["大田区",139.72],["世田谷区",139.65],["渋谷区",139.7],["中野区",139.66],["杉並区",139.64],["豊島区",139.72],["北区",139.73],["荒川区",139.78],["板橋区",139.71],["練馬区",139.65],["足立区",139.8],["葛飾区",139.85],["江戸川区",139.87],["八王子市",139.32],["立川市",139.41],["武蔵野市",139.57],["三鷹市",139.56],["青梅市",139.28],["府中市",139.48],["昭島市",139.35],["調布市",139.54],["町田市",139.45],["小金井市",139.5],["小平市",139.48],["日野市",139.4],["東村山市",139.47],["国分寺市",139.46],["国立市",139.44],["福生市",139.33],["狛江市",139.58],["東大和市",139.43],["清瀬市",139.53],["東久留米市",139.53],["武蔵村山市",139.39],["多摩市",139.45],["稲城市",139.5],["羽村市",139.31],["あきる野市",139.29],["西東京市",139.54],["西多摩郡",139.2],["島しょ部（大島・利島・新島・神津島）",139.3],["島しょ部（三宅島・御蔵島）",139.55],["島しょ部（八丈島・青ヶ島）",139.79],["小笠原村",142.19]]],["神奈川県",[["横浜市",139.64],["川崎市",139.7],["相模原市",139.37],["横須賀市",139.67],["平塚市",139.35],["鎌倉市",139.55],["藤沢市",139.49],["小田原市",139.16],["茅ヶ崎市",139.4],["逗子市",139.58],["三浦市",139.62],["秦野市",139.22],["厚木市",139.36],["大和市",139.46],["伊勢原市",139.31],["海老名市",139.39],["座間市",139.41],["南足柄市",139.12],["綾瀬市",139.43],["三浦郡",139.59],["高座郡",139.39],["中郡",139.3],["足柄上郡",139.1],["足柄下郡",139.12],["愛甲郡",139.3]]],["新潟県",[["新潟市",139.02],["長岡市",138.85],["三条市",138.96],["柏崎市",138.56],["新発田市",139.33],["小千谷市",138.79],["加茂市",139.02],["十日町市",138.75],["見附市",138.91],["村上市",139.48],["燕市",138.88],["糸魚川市",137.86],["妙高市",138.25],["五泉市",139.18],["上越市",138.24],["阿賀野市",139.23],["佐渡市",138.47],["魚沼市",138.95],["南魚沼市",138.88],["胎内市",139.41],["北蒲原郡",139.25],["西蒲原郡",138.95],["南蒲原郡",139.0],["東蒲原郡",139.45],["三島郡",138.8],["南魚沼郡",138.82],["中魚沼郡",138.65],["刈羽郡",138.6],["岩船郡",139.55]]],["富山県",[["富山市",137.21],["高岡市",137.02],["魚津市",137.41],["氷見市",136.99],["滑川市",137.34],["黒部市",137.45],["砺波市",136.96],["小矢部市",136.87],["南砺市",136.88],["射水市",137.11],["中新川郡",137.35],["下新川郡",137.5]]],["石川県",[["金沢市",136.63],["七尾市",136.97],["小松市",136.45],["輪島市",136.9],["珠洲市",137.26],["加賀市",136.31],["羽咋市",136.78],["かほく市",136.7],["白山市",136.57],["能美市",136.45],["野々市市",136.61],["能美郡",136.53],["河北郡",136.7],["羽咋郡",136.78],["鹿島郡",136.95],["鳳珠郡",137.1]]],["福井県",[["福井市",136.22],["敦賀市",136.06],["小浜市",135.75],["大野市",136.49],["勝山市",136.5],["鯖江市",136.18],["あわら市",136.29],["越前市",136.17],["坂井市",136.23],["吉田郡",136.3],["今立郡",136.27],["南条郡",136.2],["丹生郡",136.05],["三方郡",135.95],["大飯郡",135.6],["三方上中郡",135.85]]],["山梨県",[["甲府市",138.57],["富士吉田市",138.81],["都留市",138.91],["山梨市",138.7],["大月市",138.94],["韮崎市",138.45],["南アルプス市",138.46],["北杜市",138.42],["甲斐市",138.51],["笛吹市",138.64],["上野原市",139.11],["甲州市",138.73],["中央市",138.52],["西八代郡",138.5],["南巨摩郡",138.45],["中巨摩郡",138.52],["南都留郡",138.85],["北都留郡",138.95]]],["長野県",[["長野市",138.18],["松本市",137.97],["上田市",138.25],["岡谷市",138.05],["飯田市",137.82],["諏訪市",138.11],["須坂市",138.31],["小諸市",138.43],["伊那市",137.95],["駒ヶ根市",137.93],["中野市",138.37],["大町市",137.85],["飯山市",138.36],["茅野市",138.16],["塩尻市",137.95],["佐久市",138.48],["千曲市",138.13],["東御市",138.33],["安曇野市",137.9],["南佐久郡",138.5],["北佐久郡",138.45],["小県郡",138.25],["諏訪郡",138.15],["上伊那郡",137.95],["下伊那郡",137.8],["木曽郡",137.7],["東筑摩郡",137.95],["北安曇郡",137.85],["埴科郡",138.2],["上高井郡",138.33],["下高井郡",138.45],["上水内郡",138.2],["下水内郡",138.45]]],["岐阜県",[["岐阜市",136.72],["大垣市",136.62],["高山市",137.25],["多治見市",137.13],["関市",136.91],["中津川市",137.5],["美濃市",136.91],["瑞浪市",137.25],["羽島市",136.7],["恵那市",137.41],["美濃加茂市",137.02],["土岐市",137.18],["各務原市",136.85],["可児市",137.06],["山県市",136.78],["瑞穂市",136.69],["飛騨市",137.19],["本巣市",136.68],["郡上市",136.96],["下呂市",137.24],["海津市",136.64],["羽島郡",136.75],["養老郡",136.55],["不破郡",136.55],["安八郡",136.65],["揖斐郡",136.55],["本巣郡",136.68],["加茂郡",137.1],["可児郡",137.1],["大野郡",136.9]]],["静岡県",[["静岡市",138.38],["浜松市",137.73],["沼津市",138.86],["熱海市",139.07],["三島市",138.92],["富士宮市",138.62],["伊東市",139.1],["島田市",138.18],["富士市",138.68],["磐田市",137.85],["焼津市",138.32],["掛川市",138.01],["藤枝市",138.25],["御殿場市",138.93],["袋井市",137.93],["下田市",138.95],["裾野市",138.91],["湖西市",137.53],["伊豆市",138.95],["御前崎市",138.13],["菊川市",138.08],["伊豆の国市",138.95],["牧之原市",138.22],["賀茂郡",138.9],["田方郡",138.95],["駿東郡",138.9],["榛原郡",138.15],["周智郡",137.95]]],["愛知県",[["名古屋市",136.91],["豊橋市",137.39],["岡崎市",137.17],["一宮市",136.8],["瀬戸市",137.08],["半田市",136.94],["春日井市",136.97],["豊川市",137.38],["津島市",136.74],["碧南市",136.99],["刈谷市",137.0],["豊田市",137.16],["安城市",137.08],["西尾市",137.06],["蒲郡市",137.22],["犬山市",136.94],["常滑市",136.83],["江南市",136.87],["小牧市",136.91],["稲沢市",136.81],["新城市",137.5],["東海市",136.9],["大府市",136.96],["知多市",136.86],["知立市",137.05],["尾張旭市",137.04],["高浜市",136.99],["岩倉市",136.87],["豊明市",137.01],["日進市",137.04],["田原市",137.26],["愛西市",136.73],["清須市",136.85],["北名古屋市",136.87],["弥富市",136.73],["みよし市",137.07],["あま市",136.79],["長久手市",137.05],["愛知郡",137.05],["西春日井郡",136.88],["丹羽郡",136.92],["海部郡",136.75],["知多郡",136.9],["額田郡",137.27],["北設楽郡",137.6]]],["三重県",[["津市",136.51],["四日市市",136.62],["伊勢市",136.71],["松阪市",136.53],["桑名市",136.68],["鈴鹿市",136.58],["名張市",136.11],["尾鷲市",136.2],["亀山市",136.45],["鳥羽市",136.84],["熊野市",136.1],["いなべ市",136.56],["志摩市",136.83],["伊賀市",136.13],["桑名郡",136.65],["員弁郡",136.58],["三重郡",136.55],["多気郡",136.5],["度会郡",136.6],["北牟婁郡",136.23],["南牟婁郡",136.05]]],["滋賀県",[["大津市",135.87],["彦根市",136.26],["長浜市",136.27],["近江八幡市",136.1],["草津市",135.96],["守山市",135.99],["栗東市",136.0],["甲賀市",136.17],["野洲市",136.03],["湖南市",136.05],["高島市",136.03],["東近江市",136.2],["米原市",136.29],["蒲生郡",136.15],["愛知郡",136.2],["犬上郡",136.25]]],["京都府",[["京都市",135.76],["福知山市",135.13],["舞鶴市",135.39],["綾部市",135.26],["宇治市",135.8],["宮津市",135.2],["亀岡市",135.57],["城陽市",135.78],["向日市",135.7],["長岡京市",135.69],["八幡市",135.71],["京田辺市",135.77],["京丹後市",135.06],["南丹市",135.47],["木津川市",135.82],["乙訓郡",135.68],["久世郡",135.75],["綴喜郡",135.85],["相楽郡",135.9],["船井郡",135.4],["与謝郡",135.1]]],["大阪府",[["大阪市",135.5],["堺市",135.48],["岸和田市",135.37],["豊中市",135.47],["池田市",135.43],["吹田市",135.52],["泉大津市",135.41],["高槻市",135.62],["貝塚市",135.36],["守口市",135.56],["枚方市",135.65],["茨木市",135.57],["八尾市",135.6],["泉佐野市",135.31],["富田林市",135.6],["寝屋川市",135.63],["河内長野市",135.56],["松原市",135.55],["大東市",135.63],["和泉市",135.42],["箕面市",135.47],["柏原市",135.63],["羽曳野市",135.61],["門真市",135.59],["摂津市",135.56],["高石市",135.44],["藤井寺市",135.6],["東大阪市",135.6],["泉南市",135.27],["四條畷市",135.64],["交野市",135.68],["大阪狭山市",135.56],["阪南市",135.24],["三島郡",135.65],["豊能郡",135.45],["泉北郡",135.43],["泉南郡",135.25],["南河内郡",135.63]]],["兵庫県",[["神戸市",135.18],["姫路市",134.69],["尼崎市",135.42],["明石市",134.99],["西宮市",135.34],["洲本市",134.9],["芦屋市",135.31],["伊丹市",135.4],["相生市",134.47],["豊岡市",134.82],["加古川市",134.84],["赤穂市",134.39],["西脇市",134.98],["宝塚市",135.36],["三木市",135.01],["高砂市",134.79],["川西市",135.42],["小野市",134.93],["三田市",135.22],["加西市",134.83],["丹波篠山市",135.22],["養父市",134.77],["丹波市",135.04],["南あわじ市",134.78],["朝来市",134.85],["淡路市",134.92],["宍粟市",134.55],["加東市",134.97],["たつの市",134.55],["川辺郡",135.4],["多可郡",134.93],["加古郡",134.9],["神崎郡",134.75],["揖保郡",134.53],["赤穂郡",134.38],["佐用郡",134.36],["美方郡",134.5]]],["奈良県",[["奈良市",135.8],["大和高田市",135.74],["大和郡山市",135.78],["天理市",135.84],["橿原市",135.79],["桜井市",135.84],["五條市",135.69],["御所市",135.74],["生駒市",135.7],["香芝市",135.7],["葛城市",135.73],["宇陀市",135.95],["山辺郡",136.0],["生駒郡",135.75],["磯城郡",135.78],["宇陀郡",136.05],["高市郡",135.8],["北葛城郡",135.73],["吉野郡",135.85]]],["和歌山県",[["和歌山市",135.17],["海南市",135.21],["橋本市",135.61],["有田市",135.13],["御坊市",135.15],["田辺市",135.38],["新宮市",135.99],["紀の川市",135.36],["岩出市",135.31],["海草郡",135.3],["伊都郡",135.55],["有田郡",135.2],["日高郡",135.2],["西牟婁郡",135.45],["東牟婁郡",135.85]]],["鳥取県",[["鳥取市",134.24],["米子市",133.33],["倉吉市",133.83],["境港市",133.23],["岩美郡",134.36],["八頭郡",134.3],["東伯郡",133.8],["西伯郡",133.4],["日野郡",133.4]]],["島根県",[["松江市",133.05],["浜田市",132.08],["出雲市",132.75],["益田市",131.84],["大田市",132.5],["安来市",133.26],["江津市",132.22],["雲南市",132.9],["仁多郡",133.0],["飯石郡",132.75],["邑智郡",132.5],["鹿足郡",131.9],["隠岐郡",133.2]]],["岡山県",[["岡山市",133.92],["倉敷市",133.77],["津山市",134.0],["玉野市",133.95],["笠岡市",133.51],["井原市",133.46],["総社市",133.75],["高梁市",133.62],["新見市",133.47],["備前市",134.19],["瀬戸内市",134.09],["赤磐市",134.02],["真庭市",133.75],["美作市",134.15],["浅口市",133.59],["和気郡",134.16],["都窪郡",133.75],["浅口郡",133.55],["小田郡",133.55],["真庭郡",133.65],["苫田郡",134.0],["勝田郡",134.1],["英田郡",134.3],["久米郡",133.9],["加賀郡",133.75]]],["広島県",[["広島市",132.46],["呉市",132.57],["竹原市",132.91],["三原市",133.08],["尾道市",133.2],["福山市",133.36],["府中市",133.24],["三次市",132.85],["庄原市",133.02],["大竹市",132.22],["東広島市",132.74],["廿日市市",132.33],["安芸高田市",132.71],["江田島市",132.45],["安芸郡",132.55],["山県郡",132.4],["豊田郡",132.98],["世羅郡",133.05],["神石郡",133.27]]],["山口県",[["下関市",130.94],["宇部市",131.25],["山口市",131.47],["萩市",131.4],["防府市",131.57],["下松市",131.87],["岩国市",132.22],["光市",131.94],["長門市",131.18],["柳井市",132.1],["美祢市",131.21],["周南市",131.81],["山陽小野田市",131.18],["大島郡",132.3],["玖珂郡",132.22],["熊毛郡",132.05],["阿武郡",131.6]]],["徳島県",[["徳島市",134.56],["鳴門市",134.61],["小松島市",134.59],["阿南市",134.66],["吉野川市",134.36],["阿波市",134.3],["美馬市",134.15],["三好市",133.81],["勝浦郡",134.5],["名東郡",134.5],["名西郡",134.4],["那賀郡",134.45],["海部郡",134.4],["板野郡",134.5],["美馬郡",134.1],["三好郡",133.95]]],["香川県",[["高松市",134.04],["丸亀市",133.8],["坂出市",133.86],["善通寺市",133.79],["観音寺市",133.66],["さぬき市",134.17],["東かがわ市",134.36],["三豊市",133.71],["小豆郡",134.25],["木田郡",134.13],["香川郡",134.0],["綾歌郡",133.87],["仲多度郡",133.85]]],["愛媛県",[["松山市",132.77],["今治市",133.0],["宇和島市",132.56],["八幡浜市",132.42],["新居浜市",133.28],["西条市",133.18],["大洲市",132.54],["伊予市",132.7],["四国中央市",133.55],["西予市",132.51],["東温市",132.86],["越智郡",133.2],["上浮穴郡",132.95],["伊予郡",132.75],["喜多郡",132.6],["西宇和郡",132.3],["北宇和郡",132.6],["南宇和郡",132.5]]],["高知県",[["高知市",133.53],["室戸市",134.15],["安芸市",133.9],["南国市",133.64],["土佐市",133.43],["須崎市",133.28],["宿毛市",132.73],["土佐清水市",132.95],["四万十市",132.93],["香南市",133.7],["香美市",133.69],["安芸郡",134.0],["長岡郡",133.6],["土佐郡",133.4],["吾川郡",133.3],["高岡郡",133.1],["幡多郡",132.9]]],["福岡県",[["北九州市",130.88],["福岡市",130.4],["大牟田市",130.45],["久留米市",130.51],["直方市",130.73],["飯塚市",130.69],["田川市",130.81],["柳川市",130.41],["八女市",130.56],["筑後市",130.5],["大川市",130.38],["行橋市",130.98],["豊前市",131.13],["中間市",130.71],["小郡市",130.56],["筑紫野市",130.52],["春日市",130.46],["大野城市",130.48],["宗像市",130.54],["太宰府市",130.52],["古賀市",130.47],["福津市",130.47],["うきは市",130.75],["宮若市",130.67],["嘉麻市",130.71],["朝倉市",130.67],["みやま市",130.47],["糸島市",130.2],["那珂川市",130.42],["糟屋郡",130.5],["遠賀郡",130.65],["鞍手郡",130.65],["嘉穂郡",130.65],["朝倉郡",130.75],["三井郡",130.6],["三潴郡",130.45],["八女郡",130.6],["田川郡",130.85],["京都郡",130.95],["築上郡",131.1]]],["佐賀県",[["佐賀市",130.3],["唐津市",129.97],["鳥栖市",130.51],["多久市",130.11],["伊万里市",129.88],["武雄市",130.02],["鹿島市",130.1],["小城市",130.2],["嬉野市",129.99],["神埼市",130.37],["神埼郡",130.4],["三養基郡",130.45],["東松浦郡",129.85],["西松浦郡",129.9],["杵島郡",130.05],["藤津郡",130.15]]],["長崎県",[["長崎市",129.87],["佐世保市",129.72],["島原市",130.37],["諫早市",130.05],["大村市",129.96],["平戸市",129.55],["松浦市",129.71],["対馬市",129.29],["壱岐市",129.69],["五島市",128.84],["西海市",129.64],["雲仙市",130.19],["南島原市",130.3],["西彼杵郡",129.8],["東彼杵郡",129.9],["北松浦郡（佐々町）",129.65],["北松浦郡（小値賀町）",129.06],["南松浦郡",129.1]]],["熊本県",[["熊本市",130.74],["八代市",130.6],["人吉市",130.76],["荒尾市",130.43],["水俣市",130.41],["玉名市",130.56],["山鹿市",130.69],["菊池市",130.81],["宇土市",130.66],["上天草市",130.43],["宇城市",130.68],["阿蘇市",131.12],["天草市",130.19],["合志市",130.79],["下益城郡",130.75],["玉名郡",130.55],["菊池郡",130.85],["阿蘇郡",131.1],["上益城郡",130.85],["八代郡",130.65],["葦北郡",130.45],["球磨郡",130.85],["天草郡",130.1]]],["大分県",[["大分市",131.61],["別府市",131.49],["中津市",131.19],["日田市",130.94],["佐伯市",131.9],["臼杵市",131.81],["津久見市",131.86],["竹田市",131.4],["豊後高田市",131.45],["杵築市",131.62],["宇佐市",131.35],["豊後大野市",131.58],["由布市",131.39],["国東市",131.73],["東国東郡",131.85],["速見郡",131.55],["玖珠郡",131.2]]],["宮崎県",[["宮崎市",131.42],["都城市",131.06],["延岡市",131.67],["日南市",131.38],["小林市",130.97],["日向市",131.63],["串間市",131.23],["西都市",131.4],["えびの市",130.81],["北諸県郡",131.15],["西諸県郡",130.95],["東諸県郡",131.35],["児湯郡",131.45],["東臼杵郡",131.5],["西臼杵郡",131.3]]],["鹿児島県",[["鹿児島市",130.56],["鹿屋市",130.85],["枕崎市",130.3],["阿久根市",130.2],["出水市",130.35],["指宿市",130.63],["西之表市",130.99],["垂水市",130.74],["薩摩川内市",130.3],["日置市",130.4],["曽於市",131.02],["霧島市",130.76],["いちき串木野市",130.27],["南さつま市",130.32],["志布志市",131.1],["奄美市",129.49],["南九州市",130.44],["伊佐市",130.61],["姶良市",130.63],["鹿児島郡（三島村・十島村）",130.0],["薩摩郡",130.45],["出水郡",130.2],["姶良郡",130.75],["曽於郡",131.0],["肝属郡",130.9],["熊毛郡",130.8],["大島郡（奄美大島・喜界島）",129.5],["大島郡（徳之島）",128.95],["大島郡（沖永良部島・与論島）",128.6]]],["沖縄県",[["那覇市",127.68],["宜野湾市",127.78],["石垣市",124.16],["浦添市",127.72],["名護市",127.98],["糸満市",127.67],["沖縄市",127.81],["豊見城市",127.68],["うるま市",127.86],["宮古島市",125.28],["南城市",127.77],["国頭郡",127.95],["中頭郡",127.77],["島尻郡（本島南部）",127.73],["島尻郡（久米島町など）",126.8],["島尻郡（南大東・北大東）",131.25],["宮古郡",124.7],["八重山郡（竹富町）",123.9],["八重山郡（与那国町）",123.0]]]];
+function fillMuni(pi,mi){const m=$('muni');if(pi==='x'){m.innerHTML='<option value="x">経度を直接入力</option>';m.value='x';return}m.innerHTML=PLACES[pi][1].map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('')+'<option value="x">その他（経度を入力）</option>';m.value=mi!=null&&m.querySelector(`option[value="${mi}"]`)?String(mi):'0'}
+const PREF_LAT=[43.06,40.82,39.70,38.27,39.72,38.24,37.75,36.34,36.57,36.39,35.86,35.61,35.69,35.45,37.90,36.70,36.59,36.07,35.66,36.65,35.39,34.98,35.18,34.73,35.00,35.02,34.69,34.69,34.69,34.23,35.50,35.47,34.66,34.40,34.19,34.07,34.34,33.84,33.56,33.61,33.25,32.74,32.79,33.24,31.91,31.56,26.21];
+const LAT_OV={'函館市':41.77,'旭川市':43.77,'釧路市':42.98,'帯広市':42.92,'北見市':43.80,'網走市':44.02,'稚内市':45.42,'根室市':43.33,'室蘭市':42.32,'苫小牧市':42.63,'名寄市':44.36,'紋別市':44.36,'留萌市':43.94,'北斗市':41.82,'小笠原村':27.09,'島しょ部（八丈島・青ヶ島）':33.11,'島しょ部（三宅島・御蔵島）':34.08,'島しょ部（大島・利島・新島・神津島）':34.60,'石垣市':24.34,'宮古島市':24.80,'名護市':26.59,'宮古郡':24.67,'八重山郡（竹富町）':24.33,'八重山郡（与那国町）':24.47,'島尻郡（久米島町など）':26.34,'島尻郡（南大東・北大東）':25.83,'奄美市':28.38,'西之表市':30.73,'大島郡（奄美大島・喜界島）':28.3,'大島郡（徳之島）':27.73,'大島郡（沖永良部島・与論島）':27.2,'熊毛郡':30.4,'対馬市':34.20,'壱岐市':33.75,'五島市':32.70,'佐渡市':38.02,'隠岐郡':36.2,'下関市':33.96,'北九州市':33.88,'函館':41.77};
+function applyMuni(){const pi=$('pref').value,mi=$('muni').value;if(pi==='x'||mi==='x')return;const c=PLACES[pi][1][mi];$('lon').value=c[1];$('place').value=PLACES[pi][0]+c[0];$('lat').value=LAT_OV[c[0]]||PREF_LAT[pi]}
+const TZS=[];for(let t=-12;t<=14;t+=0.5)TZS.push(t);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmtLocal=(ms,tz)=>{const d=new Date(ms+tz*3600000);return `${d.getUTCFullYear()}年${d.getUTCMonth()+1}月${d.getUTCDate()}日 ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`};
+const ageStr=a=>{const y=Math.floor(a),m=Math.floor((a-y)*12);return `${y}歳${m?m+'か月':''}`};
+const elSpan=(ch,el)=>`<span class="${ELC[el]}">${esc(ch)}</span>`;
+function buildChart(v){
+  const [y,m,d]=v.bd.split('-').map(Number);
+  const unknown=v.tu||!v.bt;
+  const [hh,mi]=unknown?[null,null]:v.bt.split(':').map(Number);
+  const c=chart({y,m,d,hh,min:mi,tz:v.tz,dst:v.dst,lon:v.lon,corr:v.corr,dayBoundary:v.db,sex:v.sex});
+  c.place=v.place||'（地名未入力）';
+  const nowY=currentSolarYear(Date.now());
+  c.nowY=nowY;
+  c.years=[];for(let Y=nowY;Y<nowY+20;Y++){const yi=yearInfo(c.day,Y);yi.age=Y-y;yi.daiun=c.daiun.find(dd=>Y>=dd.fromYear&&Y<dd.toYear);c.years.push(yi)}
+  return c;
+}
+function monthRowsShichu(Y){const out=[],yi=mod(Y-4,60);for(let k=0;k<12;k++){const st=mod(mod(yi%10,5)*2+2+k,10),br=mod(2+k,12),i=gzIdx(st,br);const s=termTime(Y,k),e=termTime(k===11?Y+1:Y,(k+1)%12)-86400000;out.push({n:k+1,gz:gz(i),god:tenGod(CH.day,st),bgod:tenGod(CH.day,HIDDEN[br].slice(-1)[0]),tw:twelve(CH.day,br),from:s,to:e})}return out}
+const md=ms=>{const d=new Date(ms+9*3600000);return `${d.getUTCMonth()+1}/${d.getUTCDate()}`};
+const LUCK={'木':{color:'緑・青緑',dir:'東',num:'3と8',season:'春',things:'観葉植物、木の小物、朝の散歩'},'火':{color:'赤・オレンジ・紫',dir:'南',num:'2と7',season:'夏',things:'明るい照明、キャンドル、日差しを浴びる時間'},'土':{color:'黄・茶・ベージュ',dir:'南西・北東',num:'5と10',season:'季節の変わり目',things:'陶器、土いじり、家の片付け'},'金':{color:'白・金・銀',dir:'西',num:'4と9',season:'秋',things:'時計や金属の小物、身の回りの整理'},'水':{color:'黒・紺・青',dir:'北',num:'1と6',season:'冬',things:'水辺の散歩、ゆっくりした入浴、十分な睡眠'}};
+const TWS={'帝旺':.4,'建禄':.4,'冠帯':.3,'長生':.3,'沐浴':0,'養':.1,'胎':0,'衰':-.1,'病':-.3,'死':-.4,'墓':-.2,'絶':-.4};
+function monthScoresShichu(Y){const U=usefulSet(),X=unfavSet(),db=CH.pillars.find(p=>p.key==='日柱').br,yi=mod(Y-4,60);
+  return monthRowsShichu(Y).map(r=>{const st=mod(mod(yi%10,5)*2+2+r.n-1,10),br=mod(2+r.n-1,12),es=stemEl(st),eb=BR_EL[br];
+    let sc=3+(U.has(es)?.8:X.has(es)?-.8:0)+(U.has(eb)?1:X.has(eb)?-1:0)+(TWS[r.tw]||0);
+    if(mod(br-db,12)===6)sc-=.5;if(['0,1','2,11','3,10','4,9','5,8','6,7'].includes([br,db].sort((a,b)=>a-b).join(',')))sc+=.3;
+    return {...r,score:Math.max(1,Math.min(5,Math.round(sc*2)/2))}})}
+function yearScoresShichu(){const U=usefulSet(),X=unfavSet(),db=CH.pillars.find(p=>p.key==='日柱').br;
+  return CH.years.slice(0,12).map(yi=>{const st=yi.i%10,br=yi.i%12,es=stemEl(st),eb=BR_EL[br];
+    let sc=3+(U.has(es)?.8:X.has(es)?-.8:0)+(U.has(eb)?1:X.has(eb)?-1:0)+(TWS[yi.twelve]||0);
+    const d=yi.daiun;if(d){const ds=stemEl(d.i%10),dbe=BR_EL[d.i%12];sc+=(U.has(dbe)?.4:X.has(dbe)?-.4:0)+(U.has(ds)?.2:X.has(ds)?-.2:0)}
+    if(mod(br-db,12)===6)sc-=.5;if(['0,1','2,11','3,10','4,9','5,8','6,7'].includes([br,db].sort((a,b)=>a-b).join(',')))sc+=.3;
+    const score=Math.max(1,Math.min(5,Math.round(sc*2)/2));return {Y:yi.Y,gz:yi.gz,score,label:score>=3.5?'攻め':score<=2.5?'守り':'整える'}})}
+// ---------- 占術の切り替え ----------
+const SYSLIST=[['shichu','四柱推命'],['sanmei','算命学'],['kyusei','九星気学'],['astro','西洋占星術'],['qimen','奇門遁甲'],['sougou','5占術総合']];
+let SYS=(()=>{try{const s=localStorage.getItem('sc-sys');return SYSLIST.some(x=>x[0]===s)?s:'shichu'}catch(e){return 'shichu'}})();
+const SYSNAME=()=>SYSLIST.find(s=>s[0]===SYS)[1];
+const relScore=d=>({0:4.5,1:3,2:4,3:2,4:4.5,5:3,6:2.5,7:3,8:4.5,9:2,10:4,11:3})[mod(d,12)];
+const relWord=d=>({0:'同じ星座（重なる）',1:'となりの星座',2:'セクスタイル（助け合う）',3:'スクエア（刺激し合う）',4:'トライン（自然に調和する）',5:'インコンジャンクト（調整が要る）',6:'オポジション（向かい合う）'})[Math.min(mod(d,12),12-mod(d,12))];
+const relWith=(who,d)=>{const m=Math.min(mod(d,12),12-mod(d,12));return m===0?`${who}と同じ星座`:m===1?`${who}のとなりの星座`:`${who}と${relWord(d)}`};
+const signOf=l=>Math.floor(mod(l,360)/30);
+const degIn=l=>(mod(l,360)%30).toFixed(1);
+const lab3=s=>s>=3.5?'攻め':s<=2.5?'守り':'整える';
+const cl5=x=>Math.max(1,Math.min(5,Math.round(x*2)/2));
+const ELUCK={'火':{color:'赤・オレンジ',place:'日当たりのよい場所、人が集まる場所',act:'体を動かす、小さな挑戦をする'},'地':{color:'緑・茶・ベージュ',place:'公園や庭、森などの自然',act:'手を動かす、身の回りを整える'},'風':{color:'黄色・水色',place:'カフェ、図書館、知らない街',act:'人と話す、新しいことを学ぶ'},'水':{color:'青・紺・銀',place:'水辺、温泉、静かな部屋',act:'よく休む、気持ちを書き出す'}};
+const KYU_COLOR={1:'白・黒',2:'黒・茶',3:'青',4:'緑',5:'黄',6:'白・金',7:'赤・ピンク',8:'白・黄',9:'紫・赤'};
+const BR_PAL=['坎宮','艮宮','艮宮','震宮','巽宮','巽宮','離宮','坤宮','坤宮','兌宮','乾宮','乾宮'];
+const NOTIME=()=>SYS==='sanmei'||SYS==='kyusei';
+const kyuCenterYears=()=>{const d=SD();return sysYearList().filter(Y=>kyuYear(Y)===d.honmei)};
+const kyuHappo=(ys)=>ys.length?`<p class="note">${ys.join('年・')}年は、あなたの本命星（${KYU[SD().honmei]}）が年盤の中宮に入る年です。流派によっては、この年を周りの八つの方位がふさがる「八方塞がり」と読み、引っ越しや大きな始まりを控える年とします。この鑑定書では、中宮を「中心に立ち、注目と変化が重なる位置」として扱い、評価は「整える」にしています。</p>`:'';
+const KYU_SC={'坎宮':1.5,'坤宮':2.5,'震宮':3.5,'巽宮':4,'中宮':3,'乾宮':4,'兌宮':3.5,'艮宮':2.5,'離宮':4.5};
+const KYU_MEAN={'坎宮':'冬の時期。根を張り、静かに力をためる','坤宮':'土台づくり。地道な努力が実を結ぶ準備','震宮':'芽吹き。動き出し、声を上げる','巽宮':'整う時期。信用と縁が広がる','中宮':'中心に立つ。注目と変化が重なる','乾宮':'充実。責任ある立場で力を出す','兌宮':'実り。楽しみと人付き合いが増える','艮宮':'変化と切り替え。見直しが運を開く','離宮':'頂点。才能が表に出て、結果が見える'};
+function kichi(center,honmei,Y){
+  const h=KYU_EL[honmei],good=new Set();for(let s=1;s<=9;s++){if(s===5||s===honmei&&false)continue;const e=KYU_EL[s];if(s!==5&&(e===h||mod(h-e,5)===1||mod(e-h,5)===1))good.add(s)}
+  const ex=new Set();const p5=palaceOf(center,5);if(p5!=='中宮'){ex.add(p5);ex.add(OPP[p5])}
+  const ph=palaceOf(center,honmei);if(ph!=='中宮'){ex.add(ph);ex.add(OPP[ph])}
+  const yb=mod(Y-4,12);ex.add(OPP[BR_PAL[yb]]);
+  return PAL.slice(1).filter(p=>!ex.has(p)&&good.has(starAt(center,p))).map(p=>PAL_DIR[p]);
+}
+// ---- 奇門遁甲
+const QD={'開門':1,'休門':1,'生門':1,'景門':.3,'杜門':-.3,'傷門':-.7,'驚門':-.7,'死門':-1};
+const QS={'天輔':1,'天心':1,'天禽':.6,'天任':.8,'天沖':.4,'天英':0,'天蓬':-.8,'天芮':-.8,'天柱':-.6};
+const QG={'値符':1,'太陰':.8,'六合':.8,'九天':.6,'九地':.4,'騰蛇':-.6,'白虎':-.8,'玄武':-.8};
+const qPalScore=(q,p)=>{if(!p)return 3;const x=q.pal[p];const st=x.star.reduce((s,n)=>s+(QS[n]||0),0)/Math.max(1,x.star.length);return cl5(3+1.2*(QD[x.door]||0)+.6*st+.6*(QG[x.god]||0))};
+const qStemOf=i=>i%10===0?QM_XUN[Math.floor(i/10)]:i%10;
+const qPalTxt=(q,p)=>p?`${QM_PAL[p]}宮（${QM_DIR[p]}）`:'—';
+const qInside=(q,p)=>p?`${q.pal[p].door}・${q.pal[p].star.join('/')}・${q.pal[p].god}`:'';
+const qLucky=q=>QM_RING.filter(p=>['開門','休門','生門'].includes(q.pal[p].door)&&!['白虎','玄武','騰蛇'].includes(q.pal[p].god));
+
+// ---- 5占術の総合
+const SG_SYS=[['shichu','四柱推命'],['sanmei','算命学'],['kyusei','九星気学'],['astro','西洋占星術'],['qimen','奇門遁甲']];
+function withSys(id,fn){const k=SYS,c0=SDC,k0=SDK;SYS=id;SDC=null;SDK='';try{return fn()}finally{SYS=k;SDC=c0;SDK=k0}}
+const sgShort={shichu:'四柱',sanmei:'算命',kyusei:'九星',astro:'占星',qimen:'奇門'};
+function sgYears(){const per=SG_SYS.map(([id])=>[id,withSys(id,()=>yearScores())]);
+  return CH.years.slice(0,12).map(y=>{const rows=per.map(([id,l])=>[id,l.find(x=>x.Y===y.Y)]).filter(r=>r[1]);const sc=cl5(rows.reduce((s,r)=>s+r[1].score,0)/rows.length);
+    const cnt=l=>rows.filter(r=>r[1].label===l).length;return {Y:y.Y,gz:y.gz,key:`攻め${cnt('攻め')}・整える${cnt('整える')}・守り${cnt('守り')}`,sub:rows.map(r=>`${sgShort[r[0]]}:${r[1].label}`).join(' '),score:sc,label:lab3(sc)}})}
+function sgMonths(Y){const base=withSys('shichu',()=>monthRows(Y));const per={};for(const [id] of SG_SYS)if(id!=='astro')per[id]=withSys(id,()=>monthRows(Y));
+  const a1=withSys('astro',()=>monthRows(Y)),a2=withSys('astro',()=>monthRows(Y+1));
+  return base.map((r,i)=>{const ast=r.n===12?a2[0]:a1[r.n];const parts=[...Object.entries(per).map(([id,l])=>[id,l[i].score]),['astro',ast.score]];const sc=cl5(parts.reduce((s,p)=>s+p[1],0)/parts.length);
+    const cnt=l=>parts.filter(p=>lab3(p[1])===l).length;return {...r,key:`攻め${cnt('攻め')}・整える${cnt('整える')}・守り${cnt('守り')}`,sub:parts.map(p=>`${sgShort[p[0]]}:${lab3(p[1])}`).join(' '),score:sc}})}
+function sgChartText(){const parts=SG_SYS.map(([id,n])=>`＝＝＝ ${n} ＝＝＝\n`+withSys(id,()=>sysChartText()).split('\n').filter(l=>!/^呼び名|^【出生データ】/.test(l)).join('\n'));
+  const nick=FORM&&FORM.nick?`呼び名：${FORM.nick}（本文で呼びかけるときはこの呼び名を使う）\n`:'';const c=CH;
+  return `${nick}【出生データ】${c.inp.y}年${c.inp.m}月${c.inp.d}日 ${c.hasTime?String(c.inp.hh).padStart(2,'0')+':'+String(c.inp.min).padStart(2,'0'):'時刻不明'}生 ${c.inp.sex==='M'?'男性':'女性'} ${c.place}\n${parts.join('\n\n')}\n\n【5占術を重ねた年ごとの評価】${sgYears().map(y=>`${y.Y}年：${y.label}（${y.key}）`).join('；')}`}
+function sgSummaryRows(){const c=CH;
+  const r=[['四柱推命',withSys('shichu',()=>`日干 ${c.dayStem}（${c.dayEl}）・月支 ${c.pillars.find(p=>p.key==='月柱').branch}`)]];
+  r.push(['算命学',withSys('sanmei',()=>{const d=SD();return `中心星 ${d.main.center}・${d.tc}`})]);
+  r.push(['九星気学',withSys('kyusei',()=>{const d=SD();return `本命星 ${KYU[d.honmei]}・月命星 ${KYU[d.getsu]}・${d.keisha}`})]);
+  r.push(['西洋占星術',withSys('astro',()=>{const d=SD();return `太陽 ${SIGNS[d.s]}・月 ${d.moonAlt?'不確定':SIGNS[d.mo]}・ASC ${d.as!=null?SIGNS[d.as]:'不明'}`})]);
+  r.push(['奇門遁甲',withSys('qimen',()=>{const q=SD().q;return `${q.mode}・自分の宮 ${QM_PAL[q.self]}宮（${q.pal[q.self].door}・${q.pal[q.self].god}）`})]);
+  return r}
+function sgLuck(){const rows=[];
+  const sh=withSys('shichu',()=>luckRows());if(sh.length)rows.push(['四柱推命：支えになる五行',sh.map(x=>x[0].replace(/（.*）/,'')).join('・')]);
+  const ky=withSys('kyusei',()=>{const d=SD(),Y=+FORM.my;return {dirs:kichi(kyuYear(Y),d.honmei,Y),color:KYU_COLOR[d.honmei]}});
+  const qm=withSys('qimen',()=>{const q=SD().q;return qLucky(q).map(p=>QM_DIR[p])});
+  const both=ky.dirs.filter(x=>qm.includes(x));
+  rows.push(['2つの占術で重なる吉方位',both.length?both.join('・')+`（九星気学の${FORM.my}年の吉方位と、奇門遁甲の本命盤の吉門が一致）`:'九星気学と奇門遁甲で重なる吉方位はありません']);
+  rows.push([`九星気学：${FORM.my}年の吉方位`,ky.dirs.join('・')||'なし']);rows.push(['奇門遁甲：本命盤の吉方位',qm.join('・')||'なし']);
+  rows.push(['九星気学：本命星の色',ky.color]);
+  const as=withSys('astro',()=>{const d=SD();return elOfSign(d.s)});rows.push([`西洋占星術：太陽のエレメント（${as}）`,`色 ${ELUCK[as].color}／過ごし方 ${ELUCK[as].act}`]);
+  return rows}
+
+const TERMS={
+ shichu:{core:'日干',strong:'いちばん濃い通変星',money:'財星の出方',partner:'日支（配偶者の座）',yearKey:'干支・星',basisEx:'「月干の偏財」「日支午が帝旺」',jargon:'「身強」「身弱」「中和」という語、日主の強さの割合（％）、格局名は本文にもbasisにも書かない（巻末資料で一度だけ示す）。必要なら「周りの力を借りて伸びる」のように言い換える。',monthNote:'節入りで区切った12か月（1＝2月の節入りから）',yearNote:'年は立春（2月4日ごろ）で切り替わります。'},
+ sanmei:{core:'日干（自分自身の本質）',strong:'人体星図の中心星（胸の星）',money:'禄存星・司禄星などお金を表す星の出方',partner:'西方（配偶者の位置）の星と日支',yearKey:'干支・星',basisEx:'「胸の中心星が龍高星」「晩年期が天将星」',jargon:'星の名前（十大主星・十二大従星）は使ってよいが、初めて出すときに短く言い換える。エネルギーの数値は本文にもbasisにも書かない。',monthNote:'節入りで区切った12か月（1＝2月の節入りから）',yearNote:'年は立春（2月4日ごろ）で切り替わります。'},
+ kyusei:{core:'本命星',strong:'月命星と傾斜宮',money:'本命星の五行と、金運に関わる宮（兌宮・乾宮）への回座',partner:'本命星・月命星どうしの相生・相剋',yearKey:'本命星の位置',basisEx:'「本命星が離宮に回座」「傾斜宮が坎宮」',jargon:'宮や星の名前は使ってよいが、初めて出すときに短く言い換える。',monthNote:'節入りで区切った12か月（1＝2月の節入りから）',yearNote:'年は立春（2月4日ごろ）で切り替わります。'},
+ sougou:{core:'5つの占術に共通する人柄の核',strong:'2つ以上の占術で重なる強み',money:'2つ以上の占術で重なるお金の傾向',partner:'2つ以上の占術で重なるパートナー像',yearKey:'5占術の内訳',basisEx:'「四柱推命・九星気学で一致」「3つの占術で共通」',jargon:'各占術の専門用語は最小限にし、使うときは占術名を添えて短く言い換える。',monthNote:'節入りで区切った12か月（1＝2月の節入りから）',yearNote:'年は立春（2月4日ごろ）で切り替わります。'},
+ qimen:{core:'日干の落宮（本命盤であなた自身を表す宮）',strong:'日干の宮に入る八門・九星・八神',money:'生門（財を生む門）と開門が入る宮',partner:'六合（縁を結ぶ神）の宮と、日干の宮の門',yearKey:'年干の落宮',basisEx:'「日干の宮に開門」「生門が東」',jargon:'八門・九星・八神・宮の名前は使ってよいが、初めて出すときに短く言い換える。',monthNote:'節入りで区切った12か月（1＝2月の節入りから）',yearNote:'年は立春（2月4日ごろ）で切り替わります。'},
+ astro:{core:'太陽星座',strong:'月星座とアセンダント（ASC）',money:'太陽・月のエレメントと、ASCから数えた第2ハウス',partner:'ASCから数えた第7ハウス（ASCの反対の星座）と月星座',yearKey:'進行の月',basisEx:'「太陽が獅子座」「月が第4ハウス」',jargon:'星座・ハウス・アスペクトの用語は使ってよいが、初めて出すときに短く言い換える。度数は本文にもbasisにも書かない。',monthNote:'1月〜12月の12か月（1＝1月）',yearNote:'年は1月1日で切り替わります（西洋占星術の暦）。'}};
+const TM=()=>TERMS[SYS];
+// ---- 各占術のデータ
+let SDC=null,SDK='';
+function SD(){const k=SYS+'|'+(CH&&CH.ms)+'|'+(FORM&&FORM.lat)+'|'+(FORM&&FORM.lon);if(SDC&&SDK===k)return SDC;SDK=k;SDC=buildSys(CH,FORM);return SDC}
+function buildSys(c,v){
+  if(SYS==='sougou')return {};
+  if(SYS==='sanmei'){
+    const days=Math.floor((c.ms-c.prevTerm.ms)/86400000)+1;
+    const P=k=>c.pillars.find(p=>p.key===k);const y=P('年柱'),m=P('月柱'),d=P('日柱');
+    const st=x=>SHUSEI[tenGod(c.day,x)];
+    const main={north:st(y.st),south:st(m.st),center:st(zokan(m.br,days)),east:st(zokan(y.br,days)),west:st(zokan(d.br,days))};
+    const ju={early:JUSEI[twelve(c.day,y.br)],mid:JUSEI[twelve(c.day,m.br)],late:JUSEI[twelve(c.day,d.br)]};
+    const energy=[ju.early,ju.mid,ju.late].reduce((s,x)=>s+JUSEI_E[x],0);
+    const tc=c.kuu.join('')+'天中殺';const shuku=[];if(c.kuu.includes(y.branch))shuku.push('生年中殺');if(c.kuu.includes(m.branch))shuku.push('生月中殺');
+    return {days,main,ju,energy,tc,shuku,y,m,d};
+  }
+  if(SYS==='kyusei'){
+    const honmei=kyuYear(c.year),getsu=kyuMonth(honmei,c.month);const kp=palaceOf(getsu,honmei);
+    return {honmei,getsu,keisha:kp==='中宮'?'同会（本命星と月命星が同じ）':kp+'傾斜',kp};
+  }
+  if(SYS==='qimen')return {q:qimen(c)};
+  if(SYS==='astro'){
+    const sunL=sun(c.jd).lam;let moonL=moon(c.jd),moonAlt=null,asc=null;
+    if(!c.hasTime){const t0=c.jd-((12-0)/24),t1=c.jd+(12/24);const a=signOf(moon(t0)),b=signOf(moon(t1));if(a!==b)moonAlt=[a,b]}
+    const lat=v&&v.lat!==''&&v.lat!=null&&!isNaN(+v.lat)?+v.lat:null;
+    if(c.hasTime&&lat!=null)asc=ascendant(c.jd,c.inp.lon,lat);
+    const s=signOf(sunL),mo=signOf(moonL),as=asc==null?null:signOf(asc);
+    const house=x=>as==null?null:mod(x-as,12)+1;
+    const nearEdge=l=>{const d=mod(l,30);return d<1||d>29};
+    return {sunL,moonL,asc,s,mo,as,moonAlt,lat,hSun:house(s),hMoon:house(mo),edge:{sun:nearEdge(sunL),moon:nearEdge(moonL),asc:asc!=null&&nearEdge(asc)}};
+  }
+  return {};
+}
+const elOfSign=s=>SIGN_EL[s%4];
+const modeOfSign=s=>['活動','不動','柔軟'][s%3];
+function sysChartText(){
+  if(SYS==='sougou')return sgChartText();
+  const c=CH,d=SD();
+  const head=`【出生データ】${c.inp.y}年${c.inp.m}月${c.inp.d}日 ${c.hasTime?String(c.inp.hh).padStart(2,'0')+':'+String(c.inp.min).padStart(2,'0'):'時刻不明'}生 ${c.inp.sex==='M'?'男性':'女性'} ${c.place}`;
+  const nick=FORM&&FORM.nick?`呼び名：${FORM.nick}（本文で呼びかけるときはこの呼び名を使う）\n`:'';
+  const yrs='【年ごとの運（12年）】'+yearScores().map(y=>`${y.Y}年 ${SYS==='astro'?'進行の月 ':''}${y.key}（${y.sub}）`).join('；');
+  if(SYS==='shichu')return meishikiText().replace(/　日主を助ける比率 \d+%/,'');
+  if(SYS==='sanmei'){const P=['年柱','月柱','日柱'].map(k=>c.pillars.find(p=>p.key===k));
+    return `${nick}${head}\n【算命学の命式】年干支 ${P[0].gz}／月干支 ${P[1].gz}／日干支 ${P[2].gz}（年は立春、月は節入りで区切る。節入りから${d.days}日目の生まれ）\n日干：${c.dayStem}（${c.dayEl}）\n【人体星図・十大主星】北（頭）${d.main.north}／東（左手）${d.main.east}／中央（胸・中心星）${d.main.center}／西（右手）${d.main.west}／南（腹）${d.main.south}\n【十二大従星】初年期（年支）${d.ju.early}／中年期（月支）${d.ju.mid}／晩年期（日支）${d.ju.late}（エネルギー合計${d.energy}）\n【天中殺】${d.tc}${d.shuku.length?'（宿命に'+d.shuku.join('・')+'あり）':''}\n五行の個数：${EL.map((e,i)=>e+c.cnt[i]).join(' ')}\n${yrs}`}
+  if(SYS==='kyusei'){const Y=+FORM.my;
+    return `${nick}${head}\n【九星気学】本命星：${KYU[d.honmei]}／月命星：${KYU[d.getsu]}／傾斜宮：${d.keisha}${d.kp!=='中宮'?`（${PAL_DIR[d.kp]}）`:''}（年は立春、月は節入りで区切る）\n本命星の五行：${EL[KYU_EL[d.honmei]]}／月命星の五行：${EL[KYU_EL[d.getsu]]}\n${Y}年の年盤：中宮 ${KYU[kyuYear(Y)]}、本命星は${palaceOf(kyuYear(Y),d.honmei)}に回座、吉方位：${kichi(kyuYear(Y),d.honmei,Y).join('・')||'なし'}${kyuCenterYears().length?`\n本命星が年盤の中宮に入る年：${kyuCenterYears().join('・')}年（流派によっては「八方塞がり」と読む年。この鑑定書では「中心に立ち、注目と変化が重なる」整える年として扱い、怖がらせる書き方はしない）`:''}\n${yrs}`}
+  if(SYS==='qimen'){const q=d.q;return `${nick}${head}\n【奇門遁甲の本命盤】${q.mode}（${q.mode==='時盤'?'時家奇門・転盤・拆補法':'日家奇門・転盤（出生時刻が不明なため）'}）／${q.yang?'陽遁':'陰遁'}${q.kyoku}局（${q.term}・${GENN[q.gen]}）／値符 ${q.zhifu}／値使 ${q.zhishi}\n日干 ${STEMS[c.day]} の落宮（あなた自身）：${qPalTxt(q,q.self)}に ${qInside(q,q.self)}\n${QM_RING.map(p=>`${QM_PAL[p]}宮（${QM_DIR[p]}）：天盤干 ${q.pal[p].heaven.map(x=>STEMS[x]).join('')}／地盤干 ${STEMS[q.pal[p].earth]}／${q.pal[p].star.join('・')}／${q.pal[p].door}／${q.pal[p].god}`).join('\n')}\n中宮：地盤干 ${STEMS[q.pal[5].earth]}（坤宮に寄せる）\n${yrs}`}
+  if(SYS==='astro'){
+    return `${nick}${head}\n【ホロスコープ】太陽：${SIGNS[d.s]}（${elOfSign(d.s)}・${modeOfSign(d.s)}）${d.hSun?`・第${d.hSun}ハウス`:''}\n月：${d.moonAlt?`${SIGNS[d.moonAlt[0]]}または${SIGNS[d.moonAlt[1]]}（出生時刻が不明で、その日のうちに星座が変わるため確定できない）`:`${SIGNS[d.mo]}（${elOfSign(d.mo)}・${modeOfSign(d.mo)}）${d.hMoon?`・第${d.hMoon}ハウス`:''}`}\nアセンダント（ASC）：${d.as!=null?`${SIGNS[d.as]}（${elOfSign(d.as)}）`:'不明（出生時刻または緯度がないため）'}\n太陽と月の関係：${d.moonAlt?'不確定':relWord(d.mo-d.s)}\nハウスはASCの星座を第1ハウスとするホールサイン方式。\n${yrs}`}
+}
+function sysYearList(){if(SYS==='astro'){const y0=new Date(Date.now()+9*3600000).getUTCFullYear();return Array.from({length:12},(_,i)=>y0+i)}return CH.years.slice(0,12).map(y=>y.Y)}
+function yearScores(){
+  if(SYS==='sougou')return sgYears();
+  if(SYS==='shichu')return yearScoresShichu().map(y=>({...y,key:y.gz,sub:(CH.years.find(q=>q.Y===y.Y)||{}).stemGod+'／'+(CH.years.find(q=>q.Y===y.Y)||{}).twelve}));
+  const d=SD(),c=CH;
+  if(SYS==='sanmei')return sysYearList().map(Y=>{const yi=mod(Y-4,60),j=JUSEI[twelve(c.day,yi%12)],m=SHUSEI[tenGod(c.day,yi%10)],tc=c.kuu.includes(BRANCHES[yi%12]);
+    const sc=cl5(1+(JUSEI_E[j]-1)/11*4-(tc?1.5:0));return {Y,key:gz(yi),gz:gz(yi),sub:`${m}／${j}${tc?'／天中殺':''}`,score:sc,label:lab3(sc)}});
+  if(SYS==='kyusei')return sysYearList().map(Y=>{const ce=kyuYear(Y),p=palaceOf(ce,d.honmei),sc=KYU_SC[p];return {Y,key:`${p}（${PAL_DIR[p]}）`,gz:p,sub:`年盤の中宮 ${KYU[ce]}`,score:sc,label:lab3(sc)}});
+  if(SYS==='qimen')return sysYearList().map(Y=>{const yi=mod(Y-4,60),p=d.q.findHeaven(qStemOf(yi)),sc=qPalScore(d.q,p);return {Y,key:qPalTxt(d.q,p),gz:gz(yi),sub:`${gz(yi)}年・${qInside(d.q,p)}`,score:sc,label:lab3(sc)}});
+  if(SYS==='astro'){const birth=Date.UTC(c.inp.y,c.inp.m-1,c.inp.d);return sysYearList().map(Y=>{const age=(Date.UTC(Y,6,1)-birth)/(365.2422*86400000);const pm=signOf(moon(c.jd+age));
+    const sc=cl5((relScore(pm-d.s)+relScore(pm-(d.moonAlt?d.s:d.mo)))/2);return {Y,key:SIGNS[pm],gz:SIGNS[pm],sub:relWith('太陽',pm-d.s),score:sc,label:lab3(sc)}})}
+}
+function monthRows(Y){
+  if(SYS==='sougou')return sgMonths(Y);
+  if(SYS==='astro'){const d=SD();return Array.from({length:12},(_,k)=>{const from=Date.UTC(Y,k,1)-9*3600000,to=Date.UTC(Y,k+1,0)-9*3600000;const ts=signOf(sun(Date.UTC(Y,k,15)/86400000+2440587.5).lam);
+    const ref=d.as!=null?d.as:(d.moonAlt?d.s:d.mo);const sc=cl5((relScore(ts-d.s)+relScore(ts-ref))/2);
+    return {n:k+1,name:`${k+1}月`,range:`${k+1}/1〜${k+1}/${new Date(to+9*3600000).getUTCDate()}`,from,to,key:SIGNS[ts],sub:d.as!=null?`第${mod(ts-d.as,12)+1}ハウス`:relWith('生まれたときの太陽',ts-d.s),score:sc}})}
+  const base=monthRowsShichu(Y).map(r=>({...r,name:(r.n===12?1:r.n+1)+'月',range:`${md(r.from)}〜${md(r.to)}`}));
+  if(SYS==='shichu'){const sc=RES.s1?monthScoresShichu(Y):null;return base.map((r,i)=>({...r,key:r.gz,sub:`${r.god}／${r.tw}`,score:sc?sc[i].score:3}))}
+  if(SYS==='sanmei')return base.map(r=>{const br=mod(2+r.n-1,12),st=mod(mod(mod(Y-4,60)%10,5)*2+2+r.n-1,10),j=JUSEI[twelve(CH.day,br)],tc=CH.kuu.includes(BRANCHES[br]);
+    const sc=cl5(1+(JUSEI_E[j]-1)/11*4-(tc?1.5:0));return {...r,key:r.gz,sub:`${SHUSEI[tenGod(CH.day,st)]}／${j}${tc?'／天中殺':''}`,score:sc}});
+  if(SYS==='qimen'){const q=SD().q,yi=mod(Y-4,60);return base.map(r=>{const st=mod(mod(yi%10,5)*2+2+r.n-1,10),br=mod(2+r.n-1,12),mi=gzIdx(st,br),p=q.findHeaven(qStemOf(mi));return {...r,key:qPalTxt(q,p),sub:`${gz(mi)}月・${qInside(q,p)}`,score:qPalScore(q,p)}})}
+  if(SYS==='kyusei'){const d=SD(),ys=kyuYear(Y);return base.map(r=>{const ce=kyuMonth(ys,r.n-1),p=palaceOf(ce,d.honmei);return {...r,key:`${p}（${PAL_DIR[p]}）`,sub:`月盤の中宮 ${KYU[ce]}`,score:KYU_SC[p]}})}
+}
+const monthScores=Y=>monthRows(Y);
+const monthText=Y=>monthRows(Y).map(r=>`${r.n}（${r.name}・${r.range}）${SYS==='astro'?'太陽の星座 ':''}${r.key}：${r.sub}`).join('\n');
+const scoreText=Y=>(SYS!=='shichu'||RES.s1)?'\n【運気の波（目安・1〜5）】'+monthRows(Y).map(r=>`${r.n}:${r.score}`).join(' ')+'\n各月の文章はこの波と矛盾しないように書く（数値そのものは書かない）。':'';
+function luckRows(){
+  if(SYS==='sougou')return sgLuck();
+  if(SYS==='shichu'||SYS==='sanmei')return [...usefulSet()].map(i=>{const L=LUCK[EL[i]];return [`${EL[i]}（${SYS==='sanmei'?'補うとよい五行':'支えになる五行'}）`,`色 ${L.color}／方角 ${L.dir}／数 ${L.num}／季節 ${L.season}／身近なもの ${L.things}`]});
+  const d=SD();
+  if(SYS==='kyusei'){const Y=+FORM.my;const L=LUCK[EL[KYU_EL[d.honmei]]];return [['本命星の色',KYU_COLOR[d.honmei]],[`${Y}年の吉方位`,kichi(kyuYear(Y),d.honmei,Y).join('・')||'この年は大きな吉方位がありません'],['本命星の五行',`${EL[KYU_EL[d.honmei]]}：季節 ${L.season}／身近なもの ${L.things}`],['月命星の色',KYU_COLOR[d.getsu]]]}
+  if(SYS==='qimen'){const q=d.q,L=LUCK[EL[QM_EL[q.self]]],find=k=>QM_RING.find(p=>q.pal[p].door===k||q.pal[p].god===k);const lk=qLucky(q);return [['本命盤の吉方位（吉門の宮）',lk.length?lk.map(p=>`${QM_DIR[p]}（${q.pal[p].door}）`).join('・'):'目立つ吉方位はありません'],['あなた自身の宮',`${qPalTxt(q,q.self)}：色 ${L.color}／季節 ${L.season}／身近なもの ${L.things}`],['お金の方位（生門）',QM_DIR[find('生門')]+'の方位'],['縁を結ぶ方位（六合）',QM_DIR[find('六合')]+'の方位']]}
+  if(SYS==='astro'){const rows=[[`太陽のエレメント（${elOfSign(d.s)}）`,`色 ${ELUCK[elOfSign(d.s)].color}／場所 ${ELUCK[elOfSign(d.s)].place}／過ごし方 ${ELUCK[elOfSign(d.s)].act}`]];
+    if(!d.moonAlt)rows.push([`月のエレメント（${elOfSign(d.mo)}）`,`色 ${ELUCK[elOfSign(d.mo)].color}／場所 ${ELUCK[elOfSign(d.mo)].place}／過ごし方 ${ELUCK[elOfSign(d.mo)].act}`]);
+    if(d.as!=null)rows.push([`ASCのエレメント（${elOfSign(d.as)}）`,`色 ${ELUCK[elOfSign(d.as)].color}／過ごし方 ${ELUCK[elOfSign(d.as)].act}`]);return rows}
+}
+const luckText=()=>luckRows().map(r=>`${r[0]}：${r[1]}`).join('\n');
+function usefulEls(c){const de=EL.indexOf(c.dayEl);return c.supportRatio>=0.5?{good:[(de+1)%5,(de+2)%5,(de+3)%5],bad:[de,(de+4)%5]}:{good:[de,(de+4)%5],bad:[(de+2)%5,(de+3)%5]}}
+function chartWheel(d){
+  const W=470,cx=W/2,cy=W/2,R1=200,R2=160,R3=118,R4=58,base=d.as!=null?Math.floor(d.asc/30)*30+(d.asc%30):0;
+  const ang=l=>Math.PI+(l-(d.as!=null?d.asc:0))*Math.PI/180;
+  const P=(r,l)=>[cx+r*Math.cos(ang(l)),cy-r*Math.sin(ang(l))];
+  const ECOL={'火':'#f6d9d2','地':'#dcebdc','風':'#f5ecc8','水':'#d8e3f3'},ETXT={'火':'#b23a1f','地':'#2f7d4f','風':'#8a6d0f','水':'#234a8c'};
+  let g='';
+  for(let i=0;i<12;i++){const a0=i*30,a1=a0+30,[x0,y0]=P(R1,a0),[x1,y1]=P(R1,a1),[x2,y2]=P(R2,a1),[x3,y3]=P(R2,a0),e=elOfSign(i);
+    g+=`<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${R1},${R1} 0 0 0 ${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${R2},${R2} 0 0 1 ${x3.toFixed(1)},${y3.toFixed(1)} Z" fill="${ECOL[e]}" stroke="#ffffff" stroke-width="1.5"/>`;
+    const [tx,ty]=P((R1+R2)/2,a0+15);g+=`<text x="${tx.toFixed(1)}" y="${(ty+4).toFixed(1)}" font-size="12" text-anchor="middle" fill="${ETXT[e]}" font-weight="700">${SIGNS[i].replace('座','')}</text>`;
+    const [lx0,ly0]=P(R2,a0),[lx1,ly1]=P(R4,a0);g+=`<line x1="${lx0.toFixed(1)}" y1="${ly0.toFixed(1)}" x2="${lx1.toFixed(1)}" y2="${ly1.toFixed(1)}" stroke="#d9d7d0" stroke-width="1"/>`;
+    if(d.as!=null){const h=mod(i-d.as,12)+1,[hx,hy]=P(R4+14,a0+15);g+=`<text x="${hx.toFixed(1)}" y="${(hy+4).toFixed(1)}" font-size="11" text-anchor="middle" fill="#77777f">${h}</text>`}}
+  g+=`<circle cx="${cx}" cy="${cy}" r="${R2}" fill="none" stroke="#1b1b1f" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${R1}" fill="none" stroke="#1b1b1f" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="${R4}" fill="#ffffff" stroke="#d9d7d0" stroke-width="1"/>`;
+  if(d.as!=null){const [ax,ay]=P(R1+8,d.asc),[bx,by]=P(R1+8,d.asc+180);g+=`<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#c8341a" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${P(R1+19,d.asc)[0].toFixed(1)}" y="${(P(R1+19,d.asc)[1]-8).toFixed(1)}" font-size="12" fill="#c8341a" font-weight="700" text-anchor="middle">ASC</text>`}
+  const body=[['太陽',d.sunL,'#c8341a',R3]];if(!d.moonAlt)body.push(['月',d.moonL,'#234a8c',R3-(Math.abs(mod(d.moonL-d.sunL+180,360)-180)<14?30:0)]);
+  for(const [n,l,col,r] of body){const [px,py]=P(r,l),[qx,qy]=P(R2,l);g+=`<line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${qx.toFixed(1)}" y2="${qy.toFixed(1)}" stroke="${col}" stroke-width="1.2"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="15" fill="#ffffff" stroke="${col}" stroke-width="2"/><text x="${px.toFixed(1)}" y="${(py+4.5).toFixed(1)}" font-size="12" text-anchor="middle" fill="${col}" font-weight="700">${n}</text>`}
+  g+=`<text x="${cx}" y="${cy-4}" font-size="11" text-anchor="middle" fill="#55555c">${d.as!=null?'ASC '+SIGNS[d.as]:'ASC 不明'}</text><text x="${cx}" y="${cy+12}" font-size="10" text-anchor="middle" fill="#77777f">${CH.inp.y}.${CH.inp.m}.${CH.inp.d}</text>`;
+  return svgImg(`<svg viewBox="0 0 ${W} ${W}" width="${W}" height="${W}" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">${g}</svg>`,'wheel',W,W,'ホロスコープ')}
+const svgImg=(svg,cls,w,h,alt)=>`<img class="${cls}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" width="${w}" height="${h}" alt="${alt}">`;
+function lineChart(YS){const W=660,H=250,pl=34,pr=12,pt=20,pb=46,iw=W-pl-pr,ih=H-pt-pb,n=YS.length;const x=i=>pl+iw*(i+.5)/n,y=v=>pt+ih*(1-(v-1)/4);
+  const pts=YS.map((d,i)=>`${x(i).toFixed(1)},${y(d.score).toFixed(1)}`).join(' ');
+  return svgImg(`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+  ${[1,2,3,4,5].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#d9d7d0" stroke-width="1"/>`).join('')}
+  <text x="4" y="${y(5)+4}" font-size="11" fill="#77777f">高め</text><text x="4" y="${y(3)+4}" font-size="11" fill="#77777f">ふつう</text><text x="4" y="${y(1)+4}" font-size="11" fill="#77777f">低め</text>
+  <polyline points="${pts}" fill="none" stroke="#c8341a" stroke-width="2.5" stroke-linejoin="round"/>
+  ${YS.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.score)}" r="5" fill="${d.label==='攻め'?'#c8341a':d.label==='守り'?'#234a8c':'#8a8f98'}" stroke="#fff" stroke-width="1.5"/><text x="${x(i)}" y="${y(d.score)-9}" font-size="10.5" text-anchor="middle" fill="#55555c">${d.score}</text><text x="${x(i)}" y="${H-26}" font-size="11" text-anchor="middle" fill="#55555c">${d.Y}</text><text x="${x(i)}" y="${H-10}" font-size="10" text-anchor="middle" fill="${d.label==='攻め'?'#c8341a':d.label==='守り'?'#234a8c':'#77777f'}">${d.label}</text>`).join('')}
+  </svg>`,'lc',W,H,'12年の運気の流れ')}
+// ===== 文章の部品（定型文） =====
+const TX={
+// 四柱推命：日干
+shichu:{
+ '甲':{one:'まっすぐ伸びる大樹。筋を通して、上へ上へと伸びていく人です。',char:'曲がったことが苦手で、自分が正しいと思う道をまっすぐ進みます。面倒見がよく、気づけば人の上に立っていることも。ただ、一度決めると折れにくいので、意地を張りすぎると周りと距離ができやすくなります。',work:'先頭に立って道を切り開く役目で力が出ます。任された範囲が広いほど伸びるタイプなので、指示を待つより、自分で計画を立てられる立場を選ぶと実力が発揮されます。',money:'目標が決まると一気に稼ぐ力があります。見栄や人付き合いでの出費が増えやすいので、使い道を先に決めておくと安定します。',love:'頼られると応えたくなり、守る側に回りがちです。ときには弱いところを見せると、相手との距離がぐっと縮まります。'},
+ '乙':{one:'しなやかに伸びる草花。柔らかさの中に、折れない強さを持つ人です。',char:'人に合わせるのが上手で、場の空気をやわらげます。見た目以上に粘り強く、環境が変わっても根を張り直せる人です。ただ、合わせすぎて本音を飲み込むと、あとで疲れが一気に出ます。',work:'人と人をつなぐ役目、細やかな調整が必要な仕事で頼りにされます。表に立つより、信頼できる人の右腕として動くと、長く評価されます。',money:'こつこつ積み上げる堅実さがあります。人に頼まれると断れない出費が重なりやすいので、気持ちとお金は分けて考えましょう。',love:'相手に寄り添う優しい愛し方をします。自分の希望も言葉にすると、関係がより対等で心地よくなります。'},
+ '丙':{one:'空に輝く太陽。いるだけで周りを明るくする人です。',char:'明るく率直で、隠しごとが苦手です。人を元気づける力があり、自然と人の輪の中心にいます。一方で、熱しやすく冷めやすい面もあり、気分の波が周りに伝わりやすいところがあります。',work:'人前に出る仕事、盛り上げ役、新しいことを広める役目で輝きます。地味な作業が続くと力が落ちやすいので、目に見える成果が出る場を選ぶと長続きします。',money:'入るのも出るのも勢いがあります。楽しいことにお金を使うのは長所ですが、勢いで決めた出費は一晩置いてから判断すると安心です。',love:'気持ちをまっすぐ伝える情熱的な恋をします。相手のペースを待つ余裕を持つと、恋が長く温かく続きます。'},
+ '丁':{one:'夜を照らす灯火。静かに、でも確かに人の心を温める人です。',char:'感受性が豊かで、人の気持ちの小さな変化に気づきます。表は穏やかでも内には強い情熱を秘めていて、好きなことには驚くほど集中します。気持ちが内にこもると、一人で抱え込みやすい面もあります。',work:'専門性を深める仕事、人の心に寄り添う仕事、ものづくりで力を発揮します。少人数で信頼関係を築ける職場が向いています。',money:'大切なものには惜しまず使い、それ以外には慎重です。気持ちが沈んだときの衝動買いに気をつけると、自然とお金が残ります。',love:'深く長く想い続ける一途な恋をします。言葉にしない気持ちも、ときには声に出して伝えてみてください。'},
+ '戊':{one:'どっしりとした山。何があっても動じない安心感を持つ人です。',char:'おおらかで包容力があり、人から頼られます。急な変化にも慌てず、全体を見て判断できます。ただ、腰が重く、始めるまでに時間がかかることがあります。',work:'組織の土台を支える役目、人をまとめる立場、長期的な計画が必要な仕事で信頼されます。腰を据えて取り組める環境で大きな成果を出します。',money:'ためる力が強く、長い目で見て資産を育てられます。慎重すぎてチャンスを逃さないよう、ときには小さく試すことも大切です。',love:'安定した関係を大切にし、相手を大きく包み込みます。ときには気持ちを言葉にすると、相手の安心がさらに深まります。'},
+ '己':{one:'作物を育てる畑。人や物事を育てる、やさしい力を持つ人です。',char:'面倒見がよく、人の成長を支えることに喜びを感じます。細かいところに気がつき、周りを整えるのが得意です。一方で、心配性になりやすく、考えすぎて動けなくなることがあります。',work:'人を育てる仕事、サポート役、細やかな管理が必要な仕事で力が出ます。感謝の声が届く場で、やりがいを強く感じます。',money:'やりくり上手で、少しずつ確実に増やします。人のために使いすぎないよう、自分の分を先に取っておくと安心です。',love:'相手に尽くし、支える愛し方をします。尽くすだけでなく、受け取ることも練習すると関係が長続きします。'},
+ '庚':{one:'鍛えられた鋼。決断力と実行力で道を切り開く人です。',char:'さっぱりとした性格で、白黒をはっきりつけます。困難にぶつかるほど燃える強さがあり、行動も早い人です。ただ、言葉が鋭くなりやすく、意図せず相手を傷つけることがあります。',work:'決断が求められる仕事、改革や立て直し、体を動かす仕事で頼りにされます。目標と期限がはっきりした環境で、最も力を発揮します。',money:'思い切りよく使い、思い切りよく稼ぎます。大きな買い物は勢いで決めず、一度人に相談すると失敗が減ります。',love:'まっすぐで正直な恋をします。相手の気持ちをいったん受け止めてから自分の考えを伝えると、すれ違いが減ります。'},
+ '辛':{one:'磨かれた宝石。繊細な美意識と、内に秘めた強さを持つ人です。',char:'感性が鋭く、美しいものや質の高いものを見分ける目があります。プライドが高く、自分に厳しい努力家です。傷つきやすさを隠すために、強がってしまうことがあります。',work:'専門性や美意識を生かす仕事、品質を磨く仕事で輝きます。自分の名前で評価される場で、やりがいを強く感じます。',money:'良いものにお金をかける価値観です。満足度の高い使い方ができる反面、比べることで出費が増えやすいので、自分の基準を持つと安定します。',love:'理想が高く、大切にされることを求めます。自分から気持ちを開くと、相手も心を許しやすくなります。'},
+ '壬':{one:'大河の流れ。広い視野と、止まらない行動力を持つ人です。',char:'自由を愛し、知らない世界に飛び込むことを楽しみます。頭の回転が速く、状況に合わせて柔軟に動けます。一方で、束縛を嫌うあまり、物事を途中で投げ出しやすいところもあります。',work:'変化の多い仕事、広い範囲を動き回る仕事、情報や人を流通させる仕事で力を発揮します。裁量の大きい働き方が合います。',money:'大きく動かす才能があります。流れに乗ると一気に増える一方、出ていくのも早いので、ためる仕組みを先につくると安心です。',love:'自由でおおらかな恋をします。相手の安心のために、ときどき近況をこまめに伝えると関係が安定します。'},
+ '癸':{one:'静かに降る雨。人の心を潤す、やわらかな知性を持つ人です。',char:'思慮深く、物事の裏側まで考えます。直感が鋭く、人の本音を察するのが得意です。ただ、考えすぎて不安を大きくしてしまうことがあります。',work:'調べる仕事、考える仕事、人の話を聞く仕事で信頼されます。静かに集中できる環境で、深い成果を出します。',money:'無駄を嫌う堅実さがあります。不安から必要以上にため込みすぎず、自分を満たす使い方も取り入れると運が巡ります。',love:'相手の気持ちを細やかに感じ取る、繊細な恋をします。不安は一人で抱えず、言葉にして確かめると安心が深まります。'}},
+// 算命学：中心星
+sanmei:{
+ '貫索星':{one:'自分の城を守る星。マイペースで、芯の強い人です。',char:'自分の考えをしっかり持ち、簡単には流されません。一度決めたことをやり抜く粘り強さがあります。人に干渉されるのが苦手で、頑固に見られることも。',work:'一人で責任を持って進められる仕事、専門職、独立した働き方が合います。自分のペースを守れると力が出ます。',money:'自分で稼いで自分で守る堅実さがあります。人の意見で大きくお金を動かすより、自分で納得してから使うと安定します。',love:'簡単には心を開きませんが、一度決めた相手には一途です。お互いの時間を尊重できる関係が長続きします。'},
+ '石門星':{one:'仲間をつなぐ星。人の輪の中で力を発揮する人です。',char:'社交的で、誰とでも分け隔てなく付き合えます。協調性があり、チームをまとめるのが得意です。ただ、みんなに合わせるうちに、自分の本音が後回しになることがあります。',work:'チームで動く仕事、人と人をつなぐ仕事、組織運営で頼りにされます。仲間と目標を共有できる場で伸びます。',money:'人付き合いの中でお金が回ります。交際費が増えやすいので、使う場面と金額の目安を決めておくと安心です。',love:'友だちのような関係から恋が育ちます。特別な一人には、特別な言葉で気持ちを伝えると伝わりやすくなります。'},
+ '鳳閣星':{one:'自然体を楽しむ星。おおらかで、人を和ませる人です。',char:'物事を楽しむ力があり、無理をせず自然体で生きられます。観察力があり、ユーモアで場を明るくします。一方で、のんびりしすぎて大事なことを後回しにすることがあります。',work:'表現する仕事、人を楽しませる仕事、自分のペースで進められる仕事が合います。楽しさを感じられるかどうかが成果を左右します。',money:'お金に執着しすぎない、ゆとりのある使い方をします。楽しみの出費が続くときは、月ごとの上限を決めると安心です。',love:'一緒にいて楽しいかどうかを大切にします。大事な話し合いを後回しにしないことが、長続きのコツです。'},
+ '調舒星':{one:'感性の星。繊細な心と、豊かな表現力を持つ人です。',char:'感受性が鋭く、人が気づかない美しさや痛みに気づきます。独自の世界観を持ち、表現することで心が整います。孤独を感じやすく、気持ちの波が大きいところもあります。',work:'芸術や文章、デザインなど感性を生かす仕事、一人で深く取り組める仕事で輝きます。',money:'好きなものには惜しまず使います。気持ちが不安定なときの出費に気をつけると、自然と整います。',love:'言葉にならない気持ちを分かり合える相手に惹かれます。思いを文字や言葉にして伝える習慣を持つと安定します。'},
+ '禄存星':{one:'愛情と引力の星。人を引き寄せ、与えることで輝く人です。',char:'面倒見がよく、困っている人を放っておけません。自然と人が集まる魅力があります。ただ、与えすぎて自分が疲れてしまうことがあります。',work:'人の役に立つ仕事、サービスや営業、人を支える仕事で力を発揮します。感謝が返ってくる場で伸びます。',money:'お金を回す力があり、人のために使うことで巡ってきます。気前のよさが行きすぎないよう、自分の分を守ることも大切です。',love:'惜しみなく愛情を注ぎます。尽くすことが当たり前になる前に、受け取ることも大切にしてください。'},
+ '司禄星':{one:'蓄える星。こつこつ積み上げ、暮らしを守る人です。',char:'堅実で、計画的に物事を進めます。家庭や身近な人を大切にし、安定を築く力があります。慎重さゆえに、変化に踏み出すまで時間がかかることがあります。',work:'管理や経理、事務、長く続けることで価値が出る仕事が合います。信頼を積み重ねて評価されるタイプです。',money:'ためる力は十大主星でも随一です。ため込むだけでなく、自分を育てる使い方も取り入れると運が広がります。',love:'将来を見すえた、落ち着いた恋をします。小さな一歩を自分から踏み出すと、流れが大きく変わります。'},
+ '車騎星':{one:'行動の星。思い立ったらすぐ動く、まっすぐな人です。',char:'正直で行動が早く、困難にも正面から立ち向かいます。働き者で、体を動かすことで調子が整います。せっかちになりやすく、結果を急いでしまうことがあります。',work:'スピードが求められる仕事、体を動かす仕事、競争のある環境で力を発揮します。',money:'働いた分だけ稼ぐ力があります。勢いでの出費を避けるため、大きな買い物は一晩置いて決めましょう。',love:'好きになったら一直線です。相手の気持ちが追いつくのを待つ余裕を持つと、恋が長く続きます。'},
+ '牽牛星':{one:'誇りの星。責任感が強く、きちんとした人です。',char:'礼儀正しく、与えられた役目をきちんと果たします。周りからの信頼が厚く、組織の中で評価されやすい人です。人の目を気にしすぎて、自分を縛ってしまうことがあります。',work:'組織の中で責任ある立場、公的な仕事、信用が大切な仕事で力を発揮します。',money:'計画的で、見栄えのよい使い方を好みます。体裁のための出費を見直すと、さらに安定します。',love:'誠実できちんとした関係を求めます。相手の小さな失敗を許す余白が、恋を育てます。'},
+ '龍高星':{one:'改革と冒険の星。型にはまらない発想を持つ人です。',char:'好奇心が旺盛で、新しいことや知らない土地に惹かれます。常識にとらわれない発想で、物事を変えていく力があります。束縛を嫌い、同じ場所にとどまるのが苦手です。',work:'企画や研究、海外や旅に関わる仕事、変化の多い仕事が合います。新しいことを生み出す場で輝きます。',money:'経験や学びにお金をかけるタイプです。思いつきの出費が続かないよう、目的を決めて使うと実りが大きくなります。',love:'お互いの自由を認め合える恋を求めます。離れていても信頼できる関係を築くのが得意です。'},
+ '玉堂星':{one:'知性と伝統の星。学ぶ心と、穏やかな優しさを持つ人です。',char:'知的好奇心が強く、学ぶことを一生楽しめます。冷静で、物事を筋道立てて考えます。ただ、頭で考えすぎて、行動が遅れることがあります。',work:'教える仕事、研究や専門職、伝統や知識を受け継ぐ仕事で力を発揮します。',money:'知識や学びへの投資を惜しみません。堅実な判断ができるので、焦らず長い目で育てると安定します。',love:'尊敬できる相手に惹かれます。相手の世話を焼きすぎず、対等な関係を意識すると長続きします。'}},
+// 九星気学：本命星
+kyusei:{
+ 1:{one:'水のように柔軟な一白水星。どんな器にもなじみ、静かに道を切り開く人です。',char:'人当たりがやわらかく、どんな環境にも順応できます。表には出さない芯の強さがあり、困難の中でもしぶとく進みます。考えを内に秘めやすく、本音が伝わりにくいことがあります。',work:'人と人の間に立つ仕事、調整役、地道に信頼を築く仕事が合います。',money:'少しずつ流れをつくる堅実さがあります。人づきあいの中で入るお金を大切にすると、自然と増えていきます。',love:'時間をかけて、深い信頼で結ばれる恋をします。気持ちを言葉にする場面を増やすと、すれ違いが減ります。'},
+ 2:{one:'大地のように受け止める二黒土星。人を支え、育てる力を持つ人です。',char:'まじめで面倒見がよく、縁の下の力持ちとして頼られます。努力を惜しまず、時間をかけて成果を出します。慎重さゆえに、決断に時間がかかることがあります。',work:'補佐役、育成、地域や家庭に関わる仕事で力を発揮します。',money:'こつこつ貯める力があります。人のために使いすぎないよう、自分のための予算も確保しましょう。',love:'相手を支え、包み込む愛し方をします。尽くすだけでなく、甘えることも大切にしてください。'},
+ 3:{one:'若い雷のような三碧木星。明るさと勢いで、物事を動かす人です。',char:'明るく行動的で、思いついたらすぐに動きます。新しいことへの好奇心が強く、場を盛り上げます。せっかちで、最後の詰めが甘くなることがあります。',work:'新しいことを始める仕事、発信や営業、スピード感のある仕事で輝きます。',money:'稼ぐ勢いがあります。勢いで使いすぎないよう、使う前に一呼吸置くと安定します。',love:'明るくまっすぐな恋をします。相手の話を最後まで聞くと、信頼がぐっと深まります。'},
+ 4:{one:'風のように人をつなぐ四緑木星。信用と縁を広げる人です。',char:'穏やかで人当たりがよく、自然と人の縁が広がります。調和を大切にし、周りとうまくやっていけます。優柔不断になりやすく、決めきれないことがあります。',work:'人と人をつなぐ仕事、交渉や取引、遠方とのやりとりがある仕事で力を発揮します。',money:'信用が収入につながるタイプです。人の縁を大切にするほど、お金の流れもよくなります。',love:'やさしく穏やかな恋をします。迷ったときは、自分がどうしたいかを先に決めると関係が安定します。'},
+ 5:{one:'中心に立つ五黄土星。強い意志と統率力を持つ人です。',char:'存在感があり、困難な場面ほど力を発揮します。面倒見がよく、人の上に立つ器があります。自分のやり方にこだわりすぎて、周りとぶつかることがあります。',work:'リーダー、経営、立て直しなど、責任の大きい仕事で頼りにされます。',money:'大きく動かす力があります。浮き沈みが大きくなりやすいので、守りの貯えを持っておくと安心です。',love:'頼りがいのある、包容力のある恋をします。相手の意見を受け入れる柔らかさが、関係を育てます。'},
+ 6:{one:'天のように高く大きい六白金星。理想を掲げて進む人です。',char:'責任感が強く、志を高く持って努力します。正義感があり、周りを引っぱる力があります。完璧を求めすぎて、自分にも人にも厳しくなりやすいところがあります。',work:'人を率いる仕事、公的な仕事、大きな目標に向かう仕事で力を発揮します。',money:'稼ぐ力があり、使うときも堂々と使います。見栄の出費を控えると、さらに安定します。',love:'誠実で、相手を守ろうとする恋をします。弱さを見せることも、信頼の証になります。'},
+ 7:{one:'実りの秋を楽しむ七赤金星。人を楽しませ、喜びを分かち合う人です。',char:'社交的で話し上手、人を楽しませるのが得意です。センスがよく、場を華やかにします。楽しいことを優先して、面倒なことを後回しにしやすいところがあります。',work:'人と話す仕事、接客やサービス、楽しさを届ける仕事で輝きます。',money:'お金に縁があり、使うことも楽しめます。楽しみの出費は、上限を決めておくと安心です。',love:'楽しく華やかな恋をします。言葉だけでなく行動で誠実さを示すと、信頼が深まります。'},
+ 8:{one:'山のようにどっしりした八白土星。変化を力に変える人です。',char:'粘り強く、こつこつと積み上げます。人生の節目で大きく変わる力を持っています。頑固になりやすく、自分の考えを曲げにくいところがあります。',work:'不動産や継承、長期的な計画、立て直しの仕事で力を発揮します。',money:'ためる力が強く、財産を築く運があります。ため込みすぎず、必要な場面では思い切って使うと運が巡ります。',love:'誠実で、家族を大切にする恋をします。素直な気持ちを言葉にすると、相手の安心が深まります。'},
+ 9:{one:'太陽のように輝く九紫火星。華やかさと知性を持つ人です。',char:'感性が鋭く、美しいものや知的なものに惹かれます。人目を引く魅力があり、表舞台で輝きます。熱しやすく冷めやすく、気分にむらが出ることがあります。',work:'表現や芸術、知識を生かす仕事、注目を集める仕事で輝きます。',money:'華やかな使い方を好みます。気持ちが高ぶったときの出費を見直すと、自然と整います。',love:'情熱的で、ときめきを大切にする恋をします。長く続けるには、穏やかな日常を楽しむ心も大切です。'}},
+// 西洋占星術：太陽星座
+astro:{
+ 0:{one:'牡羊座の太陽。まっすぐな情熱で、最初の一歩を踏み出す人です。',char:'行動が早く、思い立ったらすぐ動きます。率直で裏表がなく、負けず嫌いです。せっかちになりやすく、相手が追いつく前に話を終えてしまうことがあります。',work:'新しいことを始める仕事、競争のある環境、先頭に立つ役目で輝きます。',money:'稼ぐ勢いがあります。勢いでの出費は一晩置いて考えると安定します。',love:'好きになったら一直線の、まっすぐな恋をします。相手のペースを待つ余裕が、関係を育てます。'},
+ 1:{one:'牡牛座の太陽。確かなものを、ゆっくり育てる人です。',char:'穏やかで粘り強く、自分のペースで物事を進めます。五感が豊かで、心地よさや美しさを大切にします。変化を受け入れるまでに時間がかかることがあります。',work:'長く続けることで価値が出る仕事、ものづくり、美や食に関わる仕事が合います。',money:'お金を育てる才能があります。心地よさへの出費が増えすぎないよう、目安を決めると安心です。',love:'時間をかけて信頼を育てる、安定した恋をします。新しい体験を一緒に楽しむと、関係が深まります。'},
+ 2:{one:'双子座の太陽。好奇心と言葉で、人と世界をつなぐ人です。',char:'頭の回転が速く、話題が豊富です。いくつものことを同時にこなせる器用さがあります。気が散りやすく、一つのことを深めるのが苦手なこともあります。',work:'情報を扱う仕事、文章や会話を生かす仕事、変化の多い仕事が合います。',money:'複数の収入源をつくるのが得意です。細かな出費が積み重ならないよう、ときどき見直しましょう。',love:'会話を楽しむ軽やかな恋をします。ときには本音をじっくり話す時間を持つと、絆が深まります。'},
+ 3:{one:'蟹座の太陽。大切な人を守り抜く、深い愛情を持つ人です。',char:'情が深く、身近な人を何より大切にします。人の痛みに気づく優しさと、守るべきもののためならすぐ動ける行動力があります。傷つきやすさを隠すため、心の殻を厚くしすぎることがあります。',work:'人を支える仕事、家庭や暮らしに関わる仕事、チームの居場所をつくる役目で輝きます。',money:'家族や大切な人のために、堅実にためる力があります。安心のための貯えが、心の余裕につながります。',love:'包み込むような、深く温かい恋をします。信頼できる人にだけ心の中を見せると、関係がさらに強くなります。'},
+ 4:{one:'獅子座の太陽。自分を表現し、周りを明るく照らす人です。',char:'誇り高く、堂々とした存在感があります。人を楽しませるのが好きで、自然と注目を集めます。誇りが傷つくと、意地を張ってしまうことがあります。',work:'人前に立つ仕事、表現する仕事、リーダーの役目で輝きます。',money:'華やかに使い、それに見合う稼ぎを生み出します。見栄の出費を控えると、さらに安定します。',love:'情熱的で、ドラマのある恋をします。相手を主役にする時間を持つと、関係が温かく続きます。'},
+ 5:{one:'乙女座の太陽。細やかな気づきで、物事を整える人です。',char:'観察力があり、細かいところまで丁寧に仕上げます。人の役に立つことに喜びを感じる誠実な人です。完璧を求めすぎて、自分を責めてしまうことがあります。',work:'分析や管理、品質を整える仕事、人を支える専門職が合います。',money:'計画的で無駄のない使い方をします。自分へのごほうびを予算に入れると、心が整います。',love:'相手を細やかに気づかう誠実な恋をします。完璧でなくていいと自分に許すと、恋が楽になります。'},
+ 6:{one:'天秤座の太陽。調和と美しさを大切にする人です。',char:'人当たりがよく、公平さを大切にします。美意識が高く、場の空気を読む力にすぐれています。みんなに合わせるうちに、自分の気持ちが後回しになることがあります。',work:'人と人の間に立つ仕事、交渉や接客、美に関わる仕事で輝きます。',money:'美しいものや人付き合いにお金を使います。バランス感覚を生かして、使う・ためるの割合を決めると安定します。',love:'対等で洗練された恋を求めます。自分の本音も天秤に乗せると、関係がより心地よくなります。'},
+ 7:{one:'蠍座の太陽。深く一途に、物事を極める人です。',char:'集中力と洞察力があり、表面では終わらせません。一度信じた相手には、とことん尽くします。感情をため込みやすく、限界まで出さないことがあります。',work:'研究や調査、専門性の高い仕事、人の深い部分に関わる仕事で力を発揮します。',money:'じっくり育てる力があります。人とのお金の貸し借りは、はっきりさせておくと安心です。',love:'深く濃い、一途な恋をします。本音を話せる時間を持つと、信頼がさらに強くなります。'},
+ 8:{one:'射手座の太陽。遠くを目指して、矢を放つ人です。',char:'楽天的で、理想を高く掲げます。自由を愛し、知らない世界を探すことに喜びを感じます。遠くを見すぎて、足元の約束を忘れてしまうことがあります。',work:'海外や教育、旅に関わる仕事、自由度の高い働き方が合います。',money:'経験や学びにお金を使うタイプです。大きな計画の前に、足元の貯えを確保しておくと安心です。',love:'自由で開放的な恋をします。相手の安心のために、こまめな連絡を心がけると関係が安定します。'},
+ 9:{one:'山羊座の太陽。目標に向かって、着実に頂上を目指す人です。',char:'責任感が強く、時間をかけて結果を出します。現実的で、計画を立てて進めるのが得意です。自分にも人にも厳しくなりやすいところがあります。',work:'組織の中で責任ある立場、長期的な目標のある仕事、管理職で力を発揮します。',money:'堅実に積み上げ、確かな財産を築きます。ときには楽しみにも使うと、心のゆとりが生まれます。',love:'誠実で、将来を見すえた恋をします。鎧を脱いでほっとできる時間が、関係を深めます。'},
+ 10:{one:'水瓶座の太陽。時代の少し先を見る人です。',char:'独創的で、常識にとらわれない発想を持っています。公平で、誰とでも分け隔てなく付き合えます。気持ちを言葉にしないため、冷たいと誤解されることがあります。',work:'新しい仕組みをつくる仕事、技術や企画、仲間と目標を共有する仕事が合います。',money:'独自の価値観でお金を使います。将来のための仕組みを早めにつくっておくと安心です。',love:'友情から始まる、自由で対等な恋をします。心の温度をそのまま言葉にすると、気持ちが伝わります。'},
+ 11:{one:'魚座の太陽。人の痛みに寄り添う、やさしい人です。',char:'共感力が高く、想像力が豊かです。自分を犠牲にしてでも、誰かを助けようとします。人の感情を受け取りすぎて、疲れてしまうことがあります。',work:'人を癒やす仕事、芸術や表現、人の心に寄り添う仕事で輝きます。',money:'人のために使いすぎる傾向があります。自分を守るための貯えを、先に確保しておきましょう。',love:'相手と溶け合うような、深い恋をします。自分の気持ちと相手の気持ちを分けて考えると、恋が楽になります。'}},
+// 西洋占星術：月星座（素の自分）
+moon:['月は牡羊座。気持ちの切り替えが早く、思ったことをすぐ行動に移すと心が落ち着きます。','月は牡牛座。慣れた場所や心地よいものに囲まれていると安心します。','月は双子座。話す・知ることで気持ちが整います。一人で抱えず、言葉にするのが大切です。','月は蟹座。大切な人のそばにいることで、心が満たされます。','月は獅子座。認められること、喜ばれることで元気が湧きます。','月は乙女座。身の回りを整えると、心も整います。','月は天秤座。穏やかで調和のとれた関係の中で安心します。','月は蠍座。信頼できる少数の人と、深くつながることで心が満たされます。','月は射手座。自由に動ける余地があると、気持ちが軽くなります。','月は山羊座。目標に向かって積み上げているときに、心が落ち着きます。','月は水瓶座。自分らしくいられる距離感が保てると、気持ちが楽になります。','月は魚座。静かな時間や、心を許せる人との時間で気持ちが回復します。'],
+// 奇門遁甲：自分の宮の八門
+qimen:{
+ '開門':{one:'自分の宮に開門。新しい扉を開き、道を切り開く人です。',char:'物事を始める力があり、閉ざされた状況も前向きに変えていきます。表に立って人を導く器があります。',work:'起業や新規事業、人を率いる仕事で力を発揮します。',money:'仕事の広がりとともにお金も広がります。',love:'自分から一歩を踏み出すことで縁が開きます。'},
+ '休門':{one:'自分の宮に休門。穏やかに人と和み、休ませる人です。',char:'人を安心させる雰囲気を持ち、無理なく関係を築けます。焦らず力をためることで、大きく伸びます。',work:'人を癒やす仕事、相談役、落ち着いた環境での仕事が合います。',money:'焦らずゆっくり増やすのが向いています。',love:'自然体でいられる相手と、穏やかな縁を結びます。'},
+ '生門':{one:'自分の宮に生門。物事を育て、実りを生む人です。',char:'こつこつ育てる力があり、時間とともに成果が大きくなります。人や物事を成長させることに喜びを感じます。',work:'事業を育てる仕事、ものを生み出す仕事、資産を扱う仕事で力を発揮します。',money:'財を生む門を持つため、お金を育てる運があります。',love:'時間をかけて育てる恋が実りやすい人です。'},
+ '傷門':{one:'自分の宮に傷門。勝負の場で力を発揮する人です。',char:'競争心が強く、ぶつかり合いの中で力を出します。勢いがある分、言葉や行動が強く出すぎることがあります。',work:'競争のある仕事、交渉、体を動かす仕事で頼りにされます。',money:'勝負どころで大きく動かせますが、守りも忘れずに。',love:'情熱的ですが、ぶつかったあとの歩み寄りを大切に。'},
+ '杜門':{one:'自分の宮に杜門。守り、隠れて力を蓄える人です。',char:'慎重で、内側にしっかりとした考えを持っています。表に出るより、裏方として支えることで力を発揮します。',work:'専門職、研究、守秘が求められる仕事が合います。',money:'守りが固く、堅実に蓄える力があります。',love:'心を開くまで時間はかかりますが、深い信頼で結ばれます。'},
+ '景門':{one:'自分の宮に景門。光と評判を集める人です。',char:'華やかさがあり、自然と注目を集めます。表現力があり、自分の考えを広める力があります。',work:'発信や広報、表現する仕事、人前に立つ仕事で輝きます。',money:'評判が収入につながるタイプです。',love:'ときめきのある、明るい縁を引き寄せます。'},
+ '死門':{one:'自分の宮に死門。終わりと区切りを扱う、深い人です。',char:'物事を終わらせ、次へ進む区切りをつける力があります。粘り強く、ほかの人があきらめることもやり遂げます。',work:'整理や再生、伝統や継承、長く続ける仕事で力を発揮します。',money:'こつこつ守り、長い時間をかけて財を築きます。',love:'一度結んだ縁を、長く大切にする人です。'},
+ '驚門':{one:'自分の宮に驚門。言葉で人を動かす人です。',char:'言葉に力があり、人を驚かせ、動かすことができます。直感が鋭く、変化にすばやく反応します。',work:'話す仕事、教える仕事、変化に対応する仕事で頼りにされます。',money:'情報や言葉が収入につながります。',love:'会話から縁が生まれます。言葉選びを大切に。'}},
+// 年・月の過ごし方（評価ごと）
+yearDo:{'攻め':['新しいことを始め、名乗りを上げる','人に会う機会を増やし、縁を広げる','学びや挑戦に時間とお金を投資する','温めてきた計画を実行に移す'],'整える':['足元を固め、続けてきたことを仕上げる','人間関係や持ち物を見直して整える','次の攻めの年に向けて準備と学びを重ねる','体と暮らしのリズムを整える'],'守り':['無理をせず、休息と見直しに充てる','大きな決断は急がず、情報を集める','身近な人との時間を大切にする','健康と貯えを守る']},
+yearStop:{'攻め':['迷いすぎて機会を逃すこと','一人で抱え込むこと','準備不足のまま広げすぎること','人の意見に流されること'],'整える':['勢いだけで新しく手を広げること','やりかけのまま放っておくこと','焦って結果を求めること','無理な約束を重ねること'],'守り':['勢いで大きな契約や買い物をすること','体の不調を後回しにすること','人と張り合うこと','新しいことを一度に始めること']},
+monthTip:{'攻め':'動き出しや大事な連絡に向く月です。','整える':'準備と見直しに向く月です。','守り':'無理をせず、休息を優先したい月です。'}
+};
+
+// ===== 自動版（定型文） =====
+let CH=null,FORM=null,RES={s1:{}};
+const usefulSet=()=>CH?new Set(usefulEls(CH).good):new Set();
+const unfavSet=()=>CH?new Set(usefulEls(CH).bad):new Set();
+SYS='sougou';
+const CODE_HASHES=['e7f352e42d91a44298e574b78f188d0adcb8e3b2570edee871ddfcd07e482e07'];
+const UNLOCK_KEY='mk-unlock';
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t.trim().toUpperCase()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const isUnlocked=()=>{try{return CODE_HASHES.includes(localStorage.getItem(UNLOCK_KEY))}catch(e){return false}};
+$('pref').innerHTML=PLACES.map((p,i)=>`<option value="${i}">${esc(p[0])}</option>`).join('')+'<option value="x">海外・その他</option>';
+function fillMuni2(pi){const m=$('muni');if(pi==='x'){m.innerHTML='<option value="x">（経度・緯度を入力）</option>';$('geo').hidden=false;return}$('geo').hidden=true;m.innerHTML=PLACES[pi][1].map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('')}
+function geoOf(){const pi=$('pref').value,mi=$('muni').value;if(pi==='x')return {lon:+$('lon').value||139.7,lat:+$('lat').value||35.69,place:'（入力した地点）'};const c=PLACES[pi][1][mi];return {lon:c[1],lat:LAT_OV[c[0]]||PREF_LAT[pi],place:PLACES[pi][0]+c[0]}}
+const saved=store.get('mk-input');
+function setForm(v){$('bd').value=v.bd||'';$('bt').value=v.bt||'';$('tu').checked=!!v.tu;$('bt').disabled=!!v.tu;$('nick').value=v.nick||'';document.querySelector(`input[name=sex][value=${v.sex==='M'?'M':'F'}]`).checked=true;$('pref').value=v.pref!=null?String(v.pref):'12';fillMuni2($('pref').value);if(v.muni!=null&&$('muni').querySelector(`option[value="${v.muni}"]`))$('muni').value=String(v.muni)}
+setForm(saved||{pref:'12',muni:3});
+function targetYear(){const y0=currentSolarYear(Date.now()),m=new Date(Date.now()+9*3600000).getUTCMonth()+1;return m>=10?y0+1:y0}
+function readForm(){const g=geoOf();return {bd:$('bd').value,bt:$('bt').value,tu:$('tu').checked,nick:$('nick').value.trim(),sex:document.querySelector('input[name=sex]:checked').value,pref:$('pref').value,muni:$('muni').value,lon:g.lon,lat:g.lat,place:g.place,corr:'true',db:'0',tz:9,dst:false,my:String(targetYear()),mar:'',work:'',job:'',q:''}}
+const LABC=l=>`<span class="yl ${l==='攻め'?'up':l==='守り'?'dn':''}">${l}</span>`;
+function data(){
+  const sh=withSys('shichu',()=>({stem:CH.dayStem,el:CH.dayEl}));
+  const sa=withSys('sanmei',()=>SD().main.center);
+  const ky=withSys('kyusei',()=>SD().honmei);
+  const as=withSys('astro',()=>SD());
+  const qm=withSys('qimen',()=>{const q=SD().q;return q.pal[q.self].door});
+  return {sh,sa,ky,as,qm};
+}
+function parts(d){return [
+  ['四柱推命',`日干 ${d.sh.stem}（${d.sh.el}）`,TX.shichu[d.sh.stem]],
+  ['算命学',`中心星 ${d.sa}`,TX.sanmei[d.sa]],
+  ['九星気学',`本命星 ${KYU[d.ky]}`,TX.kyusei[d.ky]],
+  ['西洋占星術',`太陽 ${SIGNS[d.as.s]}`,TX.astro[d.as.s]],
+  ['奇門遁甲',`自分の宮の門 ${d.qm}`,TX.qimen[d.qm]]]}
+function render(){
+  const v=readForm();FORM=v;
+  if(!v.bd){$('out').innerHTML='<p class="empty">生年月日を入れると、ここに結果が出ます。</p>';return}
+  store.set('mk-input',v);
+  const [y,m,dd]=v.bd.split('-').map(Number);
+  CH=buildChart(v);SDC=null;
+  const d=data(),P=parts(d),Y=+v.my,open=isUnlocked();
+  const ys=sgYears(),thisY=ys.find(x=>x.Y===Y)||ys[0];
+  let h=`<div class="blk cover"><p class="ttl">5占術 鑑定レポート</p><p class="sub">${Y}年版</p><p class="nm">${esc(v.nick?v.nick+'さま':'')}</p><dl><dt>生年月日</dt><dd>${y}年${m}月${dd}日 ${v.tu||!v.bt?'（時刻不明）':esc(v.bt)}・${v.sex==='M'?'男性':'女性'}</dd><dt>出生地</dt><dd>${esc(v.place)}</dd></dl><div class="seal">命<br>式</div></div>`;
+  h+=`<section class="sec chap"><h2><span class="no">無料</span>5つの占術で見たあなた</h2><table class="stack"><thead><tr><th>占術</th><th>あなたの核</th><th>ひとことで言うと</th></tr></thead><tbody>${P.map(p=>`<tr><td><b>${p[0]}</b></td><td>${esc(p[1])}</td><td>${esc(p[2].one)}</td></tr>`).join('')}</tbody></table>
+   <h3>${Y}年のあなたは「${thisY.label}」の年</h3><p class="lead">5つの占術を重ねると、${Y}年は${thisY.label==='攻め'?'新しいことを始め、広げるのに向く年':thisY.label==='守り'?'無理をせず、見直しと休息に充てたい年':'足元を固め、次に向けて準備するのに向く年'}です。<span class="note">（${esc(thisY.key)}）</span></p></section>`;
+  if(!open){
+    h+=`<section class="sec chap lockbox"><h2><span class="no">詳細</span>続きは解除コードで開きます</h2><p>解除すると、次の内容が読めます。</p><ul class="list"><li>5つの占術で重ねて読む「性格・仕事・お金・恋愛」</li><li>これから12年の運気グラフと、年ごとのやること・やめること</li><li>${Y}年の月ごとの運気</li><li>開運の色・方角・過ごし方</li><li>ホロスコープの図と、各占術の詳しいデータ</li></ul><p class="note">一度解除すると、この端末ではご家族やご友人の生年月日でも読めます。</p>
+     <div class="unl"><label>解除コード<input type="text" id="code" autocomplete="off" placeholder="例：ABCD1234"></label><button type="button" class="main" id="unlock">解除する</button><span class="status" id="ust"></span></div></section>`;
+    $('out').innerHTML=h;
+    $('unlock').addEventListener('click',async()=>{const c=$('code').value;if(!c.trim()){$('ust').textContent='コードを入れてください。';return}const hh=await sha(c);if(CODE_HASHES.includes(hh)){try{localStorage.setItem(UNLOCK_KEY,hh)}catch(e){}render();window.scrollTo({top:$('out').offsetTop,behavior:'smooth'})}else $('ust').textContent='コードが違うようです。もう一度お確かめください。'});
+    return;
+  }
+  const area=(k,t)=>`<h3>${t}</h3><dl class="manual">${P.map(p=>`<dt>${p[0]}</dt><dd>${esc(p[2][k])}</dd>`).join('')}${k==='char'&&!d.as.moonAlt?`<dt>西洋占星術（月）</dt><dd>${esc(TX.moon[d.as.mo])}</dd>`:''}</dl>`;
+  h+=`<section class="sec chap"><h2><span class="no">第1章</span>5つの占術で重ねて読む</h2><p class="note">5つの占術それぞれの読みを並べています。複数の占術で似たことが書かれているところほど、あなたの中で確かな傾向です。</p>${area('char','性格')}${area('work','仕事')}${area('money','お金')}${area('love','恋愛')}</section>`;
+  h+=`<section class="sec chap"><h2><span class="no">第2章</span>これから12年の流れ</h2>${lineChart(ys)}<table class="stack"><thead><tr><th>年</th><th>評価</th><th>5占術の内訳</th><th>やること</th><th>やめること</th></tr></thead><tbody>${ys.map((x,i)=>`<tr class="${x.Y===Y?'now':''}"><td class="num">${x.Y}年</td><td>${LABC(x.label)}</td><td><span class="note">${esc(x.sub)}</span></td><td>${esc(TX.yearDo[x.label][i%4])}</td><td>${esc(TX.yearStop[x.label][i%4])}</td></tr>`).join('')}</tbody></table><p class="note">「攻め」は始めて広げる年、「整える」は足元を固める年、「守り」は見直しと休息の年です。5つの占術それぞれの目安（1〜5）を平均して決めています。年は立春（2月4日ごろ）で切り替わります。</p></section>`;
+  const ms=sgMonths(Y);
+  h+=`<section class="sec chap"><h2><span class="no">第3章</span>${Y}年の月ごとの運気</h2><table class="stack"><thead><tr><th>月</th><th>評価</th><th>5占術の内訳</th><th>ひとこと</th></tr></thead><tbody>${ms.map(r=>{const l=lab3(r.score);return `<tr><td style="white-space:nowrap"><b>${r.name}</b><br><span class="note">${r.range}</span></td><td>${LABC(l)}</td><td><span class="note">${esc(r.sub)}</span></td><td>${esc(TX.monthTip[l])}</td></tr>`}).join('')}</tbody></table><p class="note">月は節入り（各月の4〜8日ごろ）で切り替わります。1月は翌${Y+1}年1月を指します。</p></section>`;
+  h+=`<section class="sec chap"><h2><span class="no">第4章</span>開運の色・方角・過ごし方</h2><table class="stack"><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>${sgLuck().map(x=>`<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table></section>`;
+  h+=`<section class="sec chap"><h2><span class="no">巻末</span>各占術のデータ</h2><h3>西洋占星術：ホロスコープ</h3>${withSys('astro',()=>chartWheel(SD()))}<table class="stack"><thead><tr><th>占術</th><th>データ</th></tr></thead><tbody>${sgSummaryRows().map(x=>`<tr><td><b>${x[0]}</b></td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table>
+   <p class="note">命式や星の位置は、生年月日・出生時刻・出生地から暦と天文の計算で求めています。${CH.hasTime?'':'出生時刻がわからないため、時刻を使う要素（時柱・アセンダントなど）は省いています。'}この鑑定は占いにもとづく読み物で、将来を断定するものではありません。健康・法律・お金の判断は専門家にご相談ください。</p></section>`;
+  h+=`<section class="sec chap noprint"><h2>もっと深く知りたい方へ</h2><p>このレポートは、生年月日から自動で作る鑑定です。あなたのお悩みに合わせて一人ずつ読み解く個別鑑定は、ココナラで承っています。</p><p><a href="https://coconala.com/users/6427390" target="_blank" rel="noopener">大阪から来た占い師｜命式ノート（ココナラ）</a></p><div class="bar"><button type="button" id="print">印刷・PDFで保存</button></div></section>`;
+  $('out').innerHTML=h;
+  $('print').addEventListener('click',()=>window.print());
+}
+$('pref').addEventListener('change',()=>{fillMuni2($('pref').value);render()});
+let tm;$('f').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,300)});
+$('f').addEventListener('change',()=>{clearTimeout(tm);render()});
+$('tu').addEventListener('change',()=>{$('bt').disabled=$('tu').checked});
+$('f').addEventListener('submit',e=>e.preventDefault());
+render();
+
+}
+</script>
+</body>
+</html>
